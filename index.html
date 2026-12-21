@@ -44,10 +44,10 @@ p{margin:0;opacity:.88;line-height:1.7}
 .cra{font-size:18px;font-weight:800;color:#ffd400;text-shadow:0 0 12px rgba(255,212,0,.6);letter-spacing:2px}
 @keyframes shine{to{background-position:300% 0}}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
+#ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- ===== Monetag Vignette (الإعلان الحقيقي) ===== -->
 <script>(function(s){s.dataset.zone='12538332',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </head>
 <body>
@@ -82,6 +82,7 @@ p{margin:0;opacity:.88;line-height:1.7}
   </div>
   <p id="msg">سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!</p>
   <div class="cars" id="cs"></div>
+  <button id="ad2">🎁 شاهد إعلان واكمل +20 ثانية</button>
   <button id="go">ابدأ السباق</button>
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
@@ -96,18 +97,32 @@ addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=inne
 
 function ctex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 
-const sky=ctex(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);[[0,'#120f45'],[.38,'#5d3486'],[.48,'#ff8a5c'],[.52,'#f0788a'],[.56,'#3a2a50'],[1,'#17111f']].forEach(s=>q.addColorStop(s[0],s[1]));g.fillStyle=q;g.fillRect(0,0,w,h);
-for(let i=0;i<260;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;g.fillRect(Math.random()*w,Math.random()*h*.38,1.5,1.5)}
-const r=g.createRadialGradient(300,236,0,300,236,130);r.addColorStop(0,'#fff6c0');r.addColorStop(.15,'#ffc060');r.addColorStop(1,'rgba(255,120,80,0)');g.fillStyle=r;g.fillRect(100,100,400,300)});
-sky.mapping=THREE.EquirectangularReflectionMapping;scene.background=sky;scene.environment=sky;scene.fog=new THREE.Fog(0xd9707f,200,2200);
-const sun=new THREE.DirectionalLight(0xffa878,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-60;sc.right=sc.top=60;sc.near=1;sc.far=300;sun.shadow.bias=-.0004;scene.add(sun,sun.target);
-const SD=V(.265,.32,-.957).normalize();scene.add(new THREE.HemisphereLight(0x9a86c8,0x2a2030,.7));
+// ===== Sky =====
+const sky=ctex(1024,512,(g,w,h)=>{
+  const q=g.createLinearGradient(0,0,0,h);
+  [[0,'#120f45'],[.38,'#5d3486'],[.48,'#ff8a5c'],[.52,'#f0788a'],[.56,'#3a2a50'],[1,'#17111f']].forEach(s=>q.addColorStop(s[0],s[1]));
+  g.fillStyle=q;g.fillRect(0,0,w,h);
+  for(let i=0;i<260;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;g.fillRect(Math.random()*w,Math.random()*h*.38,1.5,1.5)}
+  const r=g.createRadialGradient(300,236,0,300,236,130);
+  r.addColorStop(0,'#fff6c0');r.addColorStop(.15,'#ffc060');r.addColorStop(1,'rgba(255,120,80,0)');
+  g.fillStyle=r;g.fillRect(100,100,400,300);
+});
+sky.mapping=THREE.EquirectangularReflectionMapping;scene.background=sky;scene.environment=sky;
+scene.fog=new THREE.Fog(0xd9707f,200,2200);
 
+const sun=new THREE.DirectionalLight(0xffa878,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=sc.bottom=-60;sc.right=sc.top=60;sc.near=1;sc.far=300;sun.shadow.bias=-.0004;
+scene.add(sun,sun.target);
+const SD=V(.265,.32,-.957).normalize();
+scene.add(new THREE.HemisphereLight(0x9a86c8,0x2a2030,.7));
+
+// ===== Track =====
 const hw=14;
 const pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=640+140*Math.sin(3*a+.6)+60*Math.cos(5*a);pts.push(V(Math.cos(a)*r,0,Math.sin(a)*r))}
 const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5),S=1000,P=curve.getSpacedPoints(S),TL=curve.getLength(),dl=TL/S,T=[],Rt=[];
 for(let i=0;i<S;i++){const a=P[(i+1)%S],b=P[(i-1+S)%S],t=V(a.x-b.x,0,a.z-b.z).normalize();T.push(t);Rt.push(V(-t.z,0,t.x))}
 
+// ===== Road Texture (FIXED) =====
 const roadT=ctex(256,512,(g,w,h)=>{
   g.fillStyle='#2a2a2f';g.fillRect(0,0,w,h);
   for(let i=0;i<12000;i++){
@@ -120,7 +135,10 @@ const roadT=ctex(256,512,(g,w,h)=>{
   for(let y=0;y<h;y+=128){g.fillRect(w/3-3,y,6,64);g.fillRect(w*2/3-3,y,6,64)}
 });
 roadT.repeat.set(1,1);
+
 const curbT=ctex(64,64,(g)=>{g.fillStyle='#e8212c';g.fillRect(0,0,64,32);g.fillStyle='#f4f4f4';g.fillRect(0,32,64,32)});
+
+// ===== Grass Texture (FIXED) =====
 const grassT=ctex(128,128,(g,w,h)=>{
   g.fillStyle='#183a2c';g.fillRect(0,0,w,h);
   for(let i=0;i<2500;i++){
@@ -152,6 +170,7 @@ ribbon(hw,hw+1.2,cm,6,.03);
 const gr=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
 gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
 
+// ===== Instancing =====
 const D=new THREE.Object3D();
 function inst(geo,mat,n,fn){
   const m=new THREE.InstancedMesh(geo,mat,n);
@@ -182,12 +201,14 @@ for(let i=0;i<28;i++){
   m.position.set(Math.cos(a)*r,100,Math.sin(a)*r);scene.add(m);
 }
 
+// start gate
 {
   const em=new THREE.MeshStandardMaterial({color:0x222222,emissive:0xff2d95,emissiveIntensity:1.2});
   for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,8,.8),em);m.position.set(P[0].x+Rt[0].x*sd*(hw+3),4,P[0].z+Rt[0].z*sd*(hw+3));scene.add(m)}
   const b=new THREE.Mesh(new THREE.BoxGeometry((hw+3)*2,1,.9),em);b.position.set(P[0].x,8,P[0].z);b.rotation.y=Math.atan2(T[0].x,T[0].z);scene.add(b);
 }
 
+// ===== Car =====
 const gm=new THREE.MeshPhysicalMaterial({color:0x04070d,metalness:.9,roughness:.04,clearcoat:1});
 const dm=new THREE.MeshStandardMaterial({color:0x101010,metalness:.5,roughness:.4});
 const wg=new THREE.CylinderGeometry(.34,.34,.28,24).rotateZ(Math.PI/2);
@@ -244,6 +265,7 @@ function mk(color,player){
   scene.add(g);return g;
 }
 
+// ===== Cars =====
 const PAL=[0xff2d95,0x00b8ff,0xffc400];
 let myc=0;const cs=$('cs');
 PAL.forEach((c,i)=>{
@@ -257,6 +279,7 @@ const me={g:mk(PAL[0],true),pos:V(0,0,0),h:0,speed:0,idx:0,steer:0};
 const AC=[0xe8e8f0,0x2d6bff,0xe63946,0x2bd47d,0x9b5cff,0x222831,0xff7a00];
 const ai=[];for(let i=0;i<26;i++)ai.push({g:mk(AC[i%AC.length]),u:0,lane:[-9.5,0,9.5][i%3],sp:22+Math.random()*20,rel:0,pos:V(0,0,0)});
 
+// ===== Input =====
 const K={},km={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'G',w:'G',W:'G',ArrowDown:'B',s:'B',S:'B',' ':'N',Shift:'N'};
 addEventListener('keydown',e=>{if(km[e.key]){K[km[e.key]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{if(km[e.key])K[km[e.key]]=0});
@@ -283,6 +306,7 @@ wh.addEventListener('pointermove',e=>{
 const endDrag=()=>{drag=null;wh.style.cursor='grab'};
 wh.addEventListener('pointerup',endDrag);wh.addEventListener('pointercancel',endDrag);
 
+// ===== Audio =====
 let au,osc,gn;
 function snd(){
   if(au){au.resume&&au.resume();return}
@@ -302,14 +326,13 @@ function boom(){
   o.connect(g);g.connect(au.destination);o.start();o.stop(t+.4);
 }
 
+// ===== State =====
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-const ov=$('ov'),msg=$('msg'),go=$('go');
-
-// ===== مؤقت الإعلان التلقائي (37 ثانية) =====
-const AD_INTERVAL = 37;
-let adTimer = 0;
+// FIXED: element references
+const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2');
+let usedCont=false;
 
 function toast(t,d){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=d}
 
@@ -319,56 +342,37 @@ function place(){
   ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1});
 }
 
-// ============================================================
-//  مكان استدعاء الإعلان الحقيقي (Monetag Vignette)
-//  المكتبة نفسها بتظهر الإعلان لما نستدعيها
-// ============================================================
-function triggerRealAd(reason){
-  console.log('[AD] trigger:', reason);
-  try{
-    // الطريقة 1: Vignette API
-    if(window.Vignette && typeof window.Vignette.show === 'function'){ window.Vignette.show(); return; }
-    // الطريقة 2: vg API
-    if(window.vg && typeof window.vg.show === 'function'){ window.vg.show(); return; }
-    // الطريقة 3: show_ad
-    if(typeof window.show_ad === 'function'){ window.show_ad(); return; }
-    // الطريقة 4: vignette
-    if(typeof window.vignette === 'function'){ window.vignette(); return; }
-    // الطريقة 5: إعادة تحميل السكريبت لإجبار Monetag على إطلاق إعلان جديد
-    const old = document.querySelector('script[src*="vignette.min.js"]');
-    if(old){
-      old.remove();
-      const s = document.createElement('script');
-      s.dataset.zone = '12538332';
-      s.src = 'https://n6wxm.com/vignette.min.js?' + Date.now();
-      (document.body || document.documentElement).appendChild(s);
-      return;
-    }
-  }catch(e){ console.warn('[AD] error:', e); }
-}
-
 go.onclick=()=>{
+  usedCont=false;
+  ad2.style.display='none';
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   snd();place();score=0;tl=60;nitro=100;combo=0;lap=1;inv=0;
-  adTimer = 0;
   st='play';ov.className='h';$('hud').style.display='block';
-  // ⬇️ مكان الإعلان: بدء اللعب (اختياري — مش هيظهر فورًا لأن اللاعب لسه داخل)
-  // triggerRealAd('start');
+};
+
+ad2.onclick=()=>{
+  if(usedCont)return;
+  usedCont=true;
+  tl=20;inv=2;combo=0;
+  st='play';ov.className='h';ad2.style.display='none';
+  go.textContent='ابدأ السباق';
+  toast('كمّل! +20 ثانية',1.5);
 };
 
 function over(){
   st='over';
+  ad2.style.display=usedCont?'none':'inline-block';
   if(score>best){best=score|0;try{localStorage.setItem('tr3_best',best)}catch(e){}}
+  // FIXED: template literal
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b>`;
   go.textContent='إعادة السباق';
   ov.className='';
-  // ⬇️ مكان الإعلان: انتهاء اللعبة
-  triggerRealAd('game-over');
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
+// ===== Step =====
 function step(dt){
   tm+=dt;
   const play=st=='play';
@@ -379,13 +383,6 @@ function step(dt){
   const wr=Math.max(-1,Math.min(1,wAng/400)),wS=Math.sign(wr)*Math.pow(Math.abs(wr),1.5);
 
   if(play){
-    // ⬇️ مكان الإعلان: كل 37 ثانية من اللعب الفعلي
-    adTimer += dt;
-    if(adTimer >= AD_INTERVAL){
-      adTimer = 0;
-      triggerRealAd('interval-37s');
-    }
-
     const G=K.G,B=K.B,N=K.N&&nitro>0&&G;Nn=N;
     const mx=N?135:92;let acc;
     if(B)acc=-55;
@@ -405,11 +402,7 @@ function step(dt){
       const j=(me.idx+k+S)%S,dx=me.pos.x-P[j].x,dz=me.pos.z-P[j].z,d=dx*dx+dz*dz;
       if(d<bd){bd=d;bi=j}
     }
-    if(me.idx>S*.85&&bi<S*.15){
-      lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8);
-      // ⬇️ مكان الإعلان: إكمال لفة
-      triggerRealAd('lap');
-    }
+    if(me.idx>S*.85&&bi<S*.15){lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8)}
     me.idx=bi;
 
     const r=Rt[bi],lat=(me.pos.x-P[bi].x)*r.x+(me.pos.z-P[bi].z)*r.z,lim=hw+1.9;
@@ -430,6 +423,7 @@ function step(dt){
     Nn=0;
   }
 
+  // AI
   for(const a of ai){
     a.u=(a.u+a.sp*dt/dl)%S;
     const i=Math.floor(a.u),f=a.u-i,p=P[i],q=P[(i+1)%S],r=Rt[i];
@@ -458,6 +452,7 @@ function step(dt){
     }
   }
 
+  // Player car visuals
   const g=me.g;g.position.set(me.pos.x,0,me.pos.z);g.rotation.y=me.h;
   const ud=g.userData;
   ud.body.rotation.z+=(-me.steer*Math.min(sp,1)*.07-ud.body.rotation.z)*Math.min(1,dt*6);
@@ -466,6 +461,7 @@ function step(dt){
   ud.tl.emissiveIntensity=play&&K.B?4:1.3;
   ud.fl.forEach(f=>{f.visible=!!Nn;f.scale.z=.7+Math.random()*.6});
 
+  // Camera
   const spd=Math.min(sp,1.5);
   if(play||st=='over'){
     hc+=adiff(me.h,hc)*(1-Math.exp(-5*dt));
@@ -489,6 +485,7 @@ function step(dt){
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   $('fx').style.opacity=Nn?.9:0;
 
+  // FIXED: HUD update
   if(play){
     $('kmh').textContent=Math.round(me.speed*3.3);
     $('t').textContent=Math.ceil(tl);
@@ -504,6 +501,7 @@ function step(dt){
   }
 }
 
+// ===== Loop =====
 place();
 let lt=performance.now();
 function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);R.render(scene,cam);requestAnimationFrame(loop)}
