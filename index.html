@@ -4,20 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
-
-<!-- ========== 1) Vignette Banner - Zone 12541451 ========== -->
-<script>(function(s){s.dataset.zone='12541451',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-
-<!-- ========== 2) Push Notifications - Zone 12541462 ========== -->
-<script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
-<script>
-if('serviceWorker' in navigator){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('/sw.js').catch(function(){});
-  });
-}
-</script>
-
+<!-- مفيش أي سكريبت إعلانات تلقائي هنا عشان اللعبة متقفش -->
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -59,9 +46,41 @@ p{margin:0;opacity:.88;line-height:1.7}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
 #ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
 
-#dlBtn{position:fixed;bottom:1.5vh;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:40px;z-index:6;background:linear-gradient(90deg,#ff0055,#ff8800);color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 0 20px rgba(255,0,85,.7);display:none;border:0;cursor:pointer}
-#dlBtn.show{display:inline-block}
+/* ===== الإعلان الصغير الثابت فوق (مدمج) ===== */
+#topAd{
+  position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;
+  z-index:30;display:flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,212,0,.95),rgba(255,157,0,.95));
+  color:#111;font-weight:900;font-size:12px;letter-spacing:.5px;
+  cursor:pointer;text-decoration:none;
+  box-shadow:0 2px 10px rgba(255,152,0,.55),inset 0 1px 0 rgba(255,255,255,.5);
+  border:1.5px solid #fff8c4;
+  animation:pulseAd 2.6s ease-in-out infinite;
+  opacity:.9;
+}
+#topAd:hover{opacity:1;transform:scale(1.05)}
+#topAd .spark{font-size:14px}
+@keyframes pulseAd{
+  0%,100%{box-shadow:0 2px 10px rgba(255,152,0,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+  50%{box-shadow:0 2px 18px rgba(255,212,0,.95),inset 0 1px 0 rgba(255,255,255,.5)}
+}
 
+/* ===== إعلان Toast ذهبي ===== */
+#adToast{
+  position:fixed;left:50%;bottom:24%;transform:translateX(-50%) translateY(20px);
+  z-index:40;padding:10px 24px;border-radius:40px;
+  background:linear-gradient(90deg,#ffd400,#ff6a00);
+  color:#111;font-weight:900;font-size:16px;
+  box-shadow:0 0 25px rgba(255,212,0,.9),0 6px 18px rgba(0,0,0,.5);
+  cursor:pointer;border:2px solid #fff8c4;
+  display:none;opacity:0;transition:opacity .25s,transform .25s;
+  white-space:nowrap;
+}
+#adToast.show{display:block;opacity:1;transform:translateX(-50%) translateY(0)}
+#adToast:hover{transform:translateX(-50%) translateY(-2px) scale(1.04)}
+
+/* ===== الجراج ===== */
 #shop{position:fixed;inset:0;z-index:20;background:rgba(11,6,24,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;overflow-y:auto}
 #shop.show{display:flex}
 #shop h2{font-size:clamp(24px,5vw,38px);margin:0;color:#ffd400;letter-spacing:2px}
@@ -93,7 +112,14 @@ p{margin:0;opacity:.88;line-height:1.7}
 <div id="coinBar">💰 <span id="coinCount">0</span> عملة</div>
 <div id="toast"></div>
 
-<button id="dlBtn">🎁 اربح 50 عملة</button>
+<!-- ===== الإعلان الصغير الثابت فوق (مدمج في اللعبة) ===== -->
+<a id="topAd" href="https://uplcm.com/4/12541447" target="_blank" rel="noopener" title="عرض خاص">
+  <span class="spark">💎</span>
+  <span>عرض خاص</span>
+</a>
+
+<!-- ===== إعلان Toast ذهبي ===== -->
+<div id="adToast"></div>
 
 <div id="wh" title="اسحب الدركسيون">
 <svg viewBox="0 0 200 200">
@@ -134,8 +160,19 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <script>
 // ========== إعدادات الإعلانات ==========
-const MONETAG_DIRECT_LINK = "https://uplcm.com/4/12541447";
-function openDirectLink(){ try{ window.open(MONETAG_DIRECT_LINK, "_blank"); }catch(e){} }
+const AD_LINK = "https://uplcm.com/4/12541447";
+const AD_COOLDOWN = 30000; // 30 ثانية بين كل إعلان وآخر
+let lastAdTime = 0;
+
+function canShowAd(){
+  return Date.now() - lastAdTime >= AD_COOLDOWN;
+}
+function openAd(){
+  if(!canShowAd()) return false;
+  lastAdTime = Date.now();
+  try{ window.open(AD_LINK, "_blank"); }catch(e){}
+  return true;
+}
 
 // ========== Three.js setup ==========
 const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -288,28 +325,50 @@ function snd(){if(au){au.resume&&au.resume();return}try{au=new(window.AudioConte
 function boom(){if(!au)return;const t=au.currentTime,o=au.createOscillator(),g=au.createGain();o.type='square';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(30,t+.4);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(au.destination);o.start();o.stop(t+.4)}
 
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
+let roundCount=0; // عدد الجولات
+let passCount=0;  // عدد العربيات اللي اتخطت
+let lastAdShown = 0;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2'),dlBtn=$('dlBtn');
+const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2');
+const adToast=$('adToast');
 let usedCont=false;
 
 function toast(t,d){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=d}
 function place(){
   me.idx=0;me.pos.set(P[0].x,0,P[0].z);me.h=Math.atan2(T[0].x,T[0].z);hc=me.h;me.speed=0;me.steer=0;wAng=0;
   ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1});
+  passCount=0; // تصفير عداد التخطي كل جولة
 }
 
-// زر Direct Link → يفتح الإعلان + يدي 50 عملة
-dlBtn.onclick=()=>{
-  openDirectLink();
-  me.coins += 50; save(); updateCoinBar();
-  toast('🎉 +50 عملة!',1.5);
+// ===== إعلان Toast ذهبي =====
+function showAdToast(text, onClick, duration=4000){
+  adToast.textContent = text;
+  adToast.classList.add('show');
+  adToast.onclick = ()=>{
+    adToast.classList.remove('show');
+    if(onClick) onClick();
+  };
+  if(duration>0) setTimeout(()=>adToast.classList.remove('show'), duration);
+}
+
+// ===== زر "🎁 شاهد إعلان واكمل +20 ثانية" =====
+ad2.onclick=()=>{
+  if(usedCont)return;
+  if(!canShowAd()){ toast('استنى شوية!',1.2); return; }
+  usedCont=true;
+  openAd();
+  tl=20;inv=2;combo=0;
+  st='play';ov.className='h';ad2.style.display='none';
+  go.textContent='ابدأ السباق';
+  toast('كمّل! +20 ثانية',1.5);
 };
 
+// ===== بدء اللعب =====
 go.onclick=()=>{
   usedCont=false;
   ad2.style.display='none';
-  dlBtn.classList.add('show');
+  roundCount++;
   $('coinBar').classList.add('show');
   updateCoinBar();
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
@@ -318,20 +377,10 @@ go.onclick=()=>{
   st='play';ov.className='h';$('hud').style.display='block';
 };
 
-ad2.onclick=()=>{
-  if(usedCont)return;
-  usedCont=true;
-  openDirectLink();
-  tl=20;inv=2;combo=0;
-  st='play';ov.className='h';ad2.style.display='none';
-  go.textContent='ابدأ السباق';
-  toast('كمّل! +20 ثانية',1.5);
-};
-
+// ===== انتهاء الجولة =====
 function over(){
   st='over';
   ad2.style.display=usedCont?'none':'inline-block';
-  dlBtn.classList.remove('show');
   $('coinBar').classList.remove('show');
   if(score>best){best=score|0;try{localStorage.setItem('tr3_best',best)}catch(e){}}
   const earned = Math.floor(score/10);
@@ -339,6 +388,12 @@ function over(){
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b><br>💰 كسبت <b>${earned}</b> عملة!`;
   go.textContent='إعادة السباق';
   ov.className='';
+
+  // ===== إعلان كل 3 جولات (تلقائي بس بلطف) =====
+  if(roundCount > 0 && roundCount % 3 === 0 && canShowAd()){
+    showAdToast('💎 عرض خاص!', ()=>openAd());
+    lastAdShown = Date.now();
+  }
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -353,13 +408,6 @@ function step(dt){
   const wr=Math.max(-1,Math.min(1,wAng/400)),wS=Math.sign(wr)*Math.pow(Math.abs(wr),1.5);
 
   if(play){
-    // إعلان تلقائي كل 45 ثانية — مرة واحدة بس
-    if(!window._nextAdTime) window._nextAdTime = 45;
-    if(tm >= window._nextAdTime){
-      window._nextAdTime += 45;
-      try{ if(window.Vignette && Vignette.show) Vignette.show(); }catch(e){}
-    }
-
     const G=K.G,B=K.B,N=K.N&&nitro>0&&G;Nn=N;
     const engLvl = me.upgrades.engine||0;
     const nitLvl = me.upgrades.nitro||0;
@@ -424,6 +472,12 @@ function step(dt){
       if(a.rel>0&&rel<=0&&a.rel<14&&Math.abs(lt)<8){
         combo++;score+=100*combo;nitro=Math.min(100,nitro+10);
         toast('تخطي! x'+combo,.9);
+        // ===== إعلان كل 5 عربيات تتخطاها =====
+        passCount++;
+        if(passCount > 0 && passCount % 5 === 0 && canShowAd()){
+          showAdToast('💎 عرض خاص!', ()=>openAd());
+          lastAdShown = Date.now();
+        }
       }
       a.rel=rel;
     }
