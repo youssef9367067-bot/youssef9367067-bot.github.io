@@ -4,19 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
-
-<!-- ===== Google Ad Placement API (H5 Games Ads) ===== -->
-<!-- ⚠️ استبدل ca-pub-XXXXXXXXXXXXXXXX بالـ ID بتاعك من AdSense -->
-<script async
-  data-ad-frequency-hint="30s"
-  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
-  crossorigin="anonymous">
-</script>
-<script>
-  window.adsbygoogle = window.adsbygoogle || [];
-  var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
-</script>
-
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -57,8 +44,11 @@ p{margin:0;opacity:.88;line-height:1.7}
 .cra{font-size:18px;font-weight:800;color:#ffd400;text-shadow:0 0 12px rgba(255,212,0,.6);letter-spacing:2px}
 @keyframes shine{to{background-position:300% 0}}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
-#ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- ===== Monetag Vignette (الإعلان الحقيقي) ===== -->
+<script>(function(s){s.dataset.zone='12538332',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </head>
 <body>
 <div id="rot">حوّل التابلت للوضع الأفقي عشان تلعب 🔄</div>
@@ -92,12 +82,10 @@ p{margin:0;opacity:.88;line-height:1.7}
   </div>
   <p id="msg">سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!</p>
   <div class="cars" id="cs"></div>
-  <button id="ad2">🎁 شاهد إعلان واكمل +20 ثانية</button>
   <button id="go">ابدأ السباق</button>
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -108,26 +96,13 @@ addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=inne
 
 function ctex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 
-// ===== Sky =====
-const sky=ctex(1024,512,(g,w,h)=>{
-  const q=g.createLinearGradient(0,0,0,h);
-  [[0,'#120f45'],[.38,'#5d3486'],[.48,'#ff8a5c'],[.52,'#f0788a'],[.56,'#3a2a50'],[1,'#17111f']].forEach(s=>q.addColorStop(s[0],s[1]));
-  g.fillStyle=q;g.fillRect(0,0,w,h);
-  for(let i=0;i<260;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;g.fillRect(Math.random()*w,Math.random()*h*.38,1.5,1.5)}
-  const r=g.createRadialGradient(300,236,0,300,236,130);
-  r.addColorStop(0,'#fff6c0');r.addColorStop(.15,'#ffc060');r.addColorStop(1,'rgba(255,120,80,0)');
-  g.fillStyle=r;g.fillRect(100,100,400,300);
-});
-sky.mapping=THREE.EquirectangularReflectionMapping;scene.background=sky;scene.environment=sky;
-scene.fog=new THREE.Fog(0xd9707f,200,2200);
+const sky=ctex(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);[[0,'#120f45'],[.38,'#5d3486'],[.48,'#ff8a5c'],[.52,'#f0788a'],[.56,'#3a2a50'],[1,'#17111f']].forEach(s=>q.addColorStop(s[0],s[1]));g.fillStyle=q;g.fillRect(0,0,w,h);
+for(let i=0;i<260;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;g.fillRect(Math.random()*w,Math.random()*h*.38,1.5,1.5)}
+const r=g.createRadialGradient(300,236,0,300,236,130);r.addColorStop(0,'#fff6c0');r.addColorStop(.15,'#ffc060');r.addColorStop(1,'rgba(255,120,80,0)');g.fillStyle=r;g.fillRect(100,100,400,300)});
+sky.mapping=THREE.EquirectangularReflectionMapping;scene.background=sky;scene.environment=sky;scene.fog=new THREE.Fog(0xd9707f,200,2200);
+const sun=new THREE.DirectionalLight(0xffa878,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-60;sc.right=sc.top=60;sc.near=1;sc.far=300;sun.shadow.bias=-.0004;scene.add(sun,sun.target);
+const SD=V(.265,.32,-.957).normalize();scene.add(new THREE.HemisphereLight(0x9a86c8,0x2a2030,.7));
 
-const sun=new THREE.DirectionalLight(0xffa878,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-const sc=sun.shadow.camera;sc.left=sc.bottom=-60;sc.right=sc.top=60;sc.near=1;sc.far=300;sun.shadow.bias=-.0004;
-scene.add(sun,sun.target);
-const SD=V(.265,.32,-.957).normalize();
-scene.add(new THREE.HemisphereLight(0x9a86c8,0x2a2030,.7));
-
-// ===== Track =====
 const hw=14;
 const pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=640+140*Math.sin(3*a+.6)+60*Math.cos(5*a);pts.push(V(Math.cos(a)*r,0,Math.sin(a)*r))}
 const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5),S=1000,P=curve.getSpacedPoints(S),TL=curve.getLength(),dl=TL/S,T=[],Rt=[];
@@ -145,9 +120,7 @@ const roadT=ctex(256,512,(g,w,h)=>{
   for(let y=0;y<h;y+=128){g.fillRect(w/3-3,y,6,64);g.fillRect(w*2/3-3,y,6,64)}
 });
 roadT.repeat.set(1,1);
-
 const curbT=ctex(64,64,(g)=>{g.fillStyle='#e8212c';g.fillRect(0,0,64,32);g.fillStyle='#f4f4f4';g.fillRect(0,32,64,32)});
-
 const grassT=ctex(128,128,(g,w,h)=>{
   g.fillStyle='#183a2c';g.fillRect(0,0,w,h);
   for(let i=0;i<2500;i++){
@@ -332,8 +305,11 @@ function boom(){
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2');
-let usedCont=false;
+const ov=$('ov'),msg=$('msg'),go=$('go');
+
+// ===== مؤقت الإعلان التلقائي (37 ثانية) =====
+const AD_INTERVAL = 37;
+let adTimer = 0;
 
 function toast(t,d){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=d}
 
@@ -343,131 +319,52 @@ function place(){
   ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1});
 }
 
-// ===== إعلانات Google Ad Placement API =====
-
-// إعلان بيني (Interstitial) - يظهر عند انتهاء الوقت أو إعادة التشغيل
-function showInterstitial(reason, onDone){
-  const done=()=>{ if(onDone) onDone(); };
+// ============================================================
+//  مكان استدعاء الإعلان الحقيقي (Monetag Vignette)
+//  المكتبة نفسها بتظهر الإعلان لما نستدعيها
+// ============================================================
+function triggerRealAd(reason){
+  console.log('[AD] trigger:', reason);
   try{
-    if(typeof adBreak==='function'){
-      adBreak({
-        type: 'next',           // 'next' = interstitial بين الجولات
-        name: reason || 'game-over',
-        beforeAd: () => {
-          // إيقاف مؤقت للعبة أثناء الإعلان
-          st='paused';
-        },
-        afterAd: () => {
-          // استئناف بعد الإعلان
-          st='over';
-        },
-        adBreakDone: (info) => {
-          console.log('[Ad] break done:', info);
-          done();
-        }
-      });
-    } else {
-      console.warn('[Ad] adBreak not available');
-      done();
+    // الطريقة 1: Vignette API
+    if(window.Vignette && typeof window.Vignette.show === 'function'){ window.Vignette.show(); return; }
+    // الطريقة 2: vg API
+    if(window.vg && typeof window.vg.show === 'function'){ window.vg.show(); return; }
+    // الطريقة 3: show_ad
+    if(typeof window.show_ad === 'function'){ window.show_ad(); return; }
+    // الطريقة 4: vignette
+    if(typeof window.vignette === 'function'){ window.vignette(); return; }
+    // الطريقة 5: إعادة تحميل السكريبت لإجبار Monetag على إطلاق إعلان جديد
+    const old = document.querySelector('script[src*="vignette.min.js"]');
+    if(old){
+      old.remove();
+      const s = document.createElement('script');
+      s.dataset.zone = '12538332';
+      s.src = 'https://n6wxm.com/vignette.min.js?' + Date.now();
+      (document.body || document.documentElement).appendChild(s);
+      return;
     }
-  }catch(e){
-    console.warn('[Ad] error:', e);
-    done();
-  }
+  }catch(e){ console.warn('[AD] error:', e); }
 }
 
-// إعلان مكافأة (Rewarded) - يظهر عند الضغط على زر "شاهد إعلان واكمل"
-function showRewarded(reason, onReward, onDone){
-  let rewarded=false;
-  try{
-    if(typeof adBreak==='function'){
-      adBreak({
-        type: 'reward',
-        name: reason || 'continue',
-        beforeReward: (showAdFn) => {
-          // نادِ showAdFn عشان تعرض الإعلان فعليًا
-          showAdFn();
-        },
-        beforeAd: () => {
-          st='paused';
-        },
-        afterAd: () => {
-          // الرجوع للعبة بعد الإعلان
-        },
-        adViewed: () => {
-          rewarded=true;
-        },
-        adDismissed: () => {
-          // المستخدم أغلق الإعلان قبل نهايته
-        },
-        adBreakDone: (info) => {
-          console.log('[Ad] reward done:', info, 'rewarded:', rewarded);
-          if(rewarded && onReward) onReward();
-          if(onDone) onDone();
-        }
-      });
-    } else {
-      console.warn('[Ad] adBreak not available');
-      if(onDone) onDone();
-    }
-  }catch(e){
-    console.warn('[Ad] error:', e);
-    if(onDone) onDone();
-  }
-}
-
-// ===== بدء اللعبة =====
 go.onclick=()=>{
-  usedCont=false;
-  ad2.style.display='none';
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   snd();place();score=0;tl=60;nitro=100;combo=0;lap=1;inv=0;
+  adTimer = 0;
   st='play';ov.className='h';$('hud').style.display='block';
+  // ⬇️ مكان الإعلان: بدء اللعب (اختياري — مش هيظهر فورًا لأن اللاعب لسه داخل)
+  // triggerRealAd('start');
 };
 
-// ===== زر "شاهد إعلان واكمل" =====
-ad2.onclick=()=>{
-  if(usedCont)return;
-  ad2.disabled=true;
-  ad2.textContent='⏳ جاري تحميل الإعلان...';
-
-  showRewarded('continue-20s',
-    // onReward: المستخدم شاف الإعلان كامل
-    ()=>{
-      usedCont=true;
-      tl=20;inv=2;combo=0;
-      st='play';ov.className='h';ad2.style.display='none';
-      ad2.disabled=false;
-      ad2.textContent='🎁 شاهد إعلان واكمل +20 ثانية';
-      go.textContent='ابدأ السباق';
-      toast('كمّل! +20 ثانية',1.5);
-    },
-    // onDone: انتهى الإعلان (سواء شافه أو أغلقه)
-    ()=>{
-      ad2.disabled=false;
-      ad2.textContent='🎁 شاهد إعلان واكمل +20 ثانية';
-      if(!usedCont){
-        // المستخدم أغلق الإعلان قبل ما يخلص -> نرجع للشاشة
-        toast('لازم تشوف الإعلان كامل عشان تكمّل',2);
-      }
-    }
-  );
-};
-
-// ===== انتهاء اللعبة =====
 function over(){
   st='over';
   if(score>best){best=score|0;try{localStorage.setItem('tr3_best',best)}catch(e){}}
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b>`;
   go.textContent='إعادة السباق';
   ov.className='';
-
-  // إعلان بيني بين الجولات
-  showInterstitial('game-over', ()=>{
-    // بعد ما الإعلان يخلص، نظهر زر المكافأة
-    ad2.style.display=usedCont?'none':'inline-block';
-  });
+  // ⬇️ مكان الإعلان: انتهاء اللعبة
+  triggerRealAd('game-over');
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -482,6 +379,13 @@ function step(dt){
   const wr=Math.max(-1,Math.min(1,wAng/400)),wS=Math.sign(wr)*Math.pow(Math.abs(wr),1.5);
 
   if(play){
+    // ⬇️ مكان الإعلان: كل 37 ثانية من اللعب الفعلي
+    adTimer += dt;
+    if(adTimer >= AD_INTERVAL){
+      adTimer = 0;
+      triggerRealAd('interval-37s');
+    }
+
     const G=K.G,B=K.B,N=K.N&&nitro>0&&G;Nn=N;
     const mx=N?135:92;let acc;
     if(B)acc=-55;
@@ -501,7 +405,11 @@ function step(dt){
       const j=(me.idx+k+S)%S,dx=me.pos.x-P[j].x,dz=me.pos.z-P[j].z,d=dx*dx+dz*dz;
       if(d<bd){bd=d;bi=j}
     }
-    if(me.idx>S*.85&&bi<S*.15){lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8)}
+    if(me.idx>S*.85&&bi<S*.15){
+      lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8);
+      // ⬇️ مكان الإعلان: إكمال لفة
+      triggerRealAd('lap');
+    }
     me.idx=bi;
 
     const r=Rt[bi],lat=(me.pos.x-P[bi].x)*r.x+(me.pos.z-P[bi].z)*r.z,lim=hw+1.9;
