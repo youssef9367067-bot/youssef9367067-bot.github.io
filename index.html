@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
+
+<!-- ⬇️⬇️ ضع هنا كود Vignette Banner اللي هتجيبه من Monetag ⬇️⬇️ -->
+<!-- <script>...</script> -->
+
+<!-- ⬇️⬇️ ضع هنا كود In-Page Push اللي هتجيبه من Monetag ⬇️⬇️ -->
+<!-- <script>...</script> -->
+
+<!-- ⬇️⬇️ الكود ده لتفعيل الـ Direct Link اللي عملته ⬇️⬇️ -->
+<script>
+  // الرابط الخاص بك من Monetag
+  var MONETAG_DIRECT_LINK = "https://uplcm.com/4/12539434";
+  
+  // دالة لفتح الإعلان لما اللاعب يخلص
+  function openMonetagAd() {
+    window.open(MONETAG_DIRECT_LINK, '_blank');
+  }
+</script>
+
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -45,16 +63,20 @@ p{margin:0;opacity:.88;line-height:1.7}
 @keyframes shine{to{background-position:300% 0}}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
 #ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
+/* زرار الإعلان الإضافي */
+#extraAdBtn {position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);padding:8px 20px;background:#ff0055;color:#fff;font-weight:bold;border-radius:30px;box-shadow:0 0 15px #ff0055;display:none;z-index:5;text-decoration:none;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>(function(s){s.dataset.zone='12538332',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </head>
 <body>
 <div id="rot">حوّل التابلت للوضع الأفقي عشان تلعب 🔄</div>
 <div id="fx"></div><div id="fl"></div>
 <div id="hud"><div id="sp"><b id="kmh">0</b><small>كم/س</small></div><div id="lp"></div><div id="tm"><b id="t">60</b><i><u id="nb"></u></i></div><div id="sc"><small>النقاط</small><b id="s">0</b><span id="cb"></span></div></div>
 <div id="toast"></div>
+
+<!-- زرار إضافي للإعلان (Direct Link) هيظهر تحت أثناء اللعب -->
+<a id="extraAdBtn" href="https://uplcm.com/4/12539434" target="_blank" rel="noopener">🎁 العب لعبة تانية</a>
 
 <div id="wh" title="اسحب الدركسيون">
 <svg viewBox="0 0 200 200">
@@ -201,6 +223,7 @@ ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1})}
 go.onclick=()=>{
   usedCont=false;
   ad2.style.display='none';
+  $('extraAdBtn').style.display='block'; // نظهر زرار الإعلان الإضافي
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   snd();place();score=0;tl=60;nitro=100;combo=0;lap=1;inv=0;st='play';ov.className='h';$('hud').style.display='block'
@@ -226,6 +249,10 @@ function over(){
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b>`;
   go.textContent='إعادة السباق';
   ov.className='';
+  $('extraAdBtn').style.display='none'; // نخفي الزر الإضافي لما الجولة تخلص
+  
+  // محاولة إجبار إعلان Vignette أو Push يظهر تلقائي لما الجولة تخلص
+  if(window.Vignette && Vignette.show) Vignette.show();
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
