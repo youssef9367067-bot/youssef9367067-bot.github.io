@@ -45,6 +45,41 @@ p{margin:0;opacity:.88;line-height:1.7}
 @keyframes shine{to{background-position:300% 0}}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
 #ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
+
+/* ===== شاشة الإعلان ===== */
+#adOverlay{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:radial-gradient(circle at 50% 30%,#1a0f3a,#0b0618 70%);
+  align-items:center;justify-content:center;flex-direction:column;gap:18px;
+  text-align:center;padding:20px;
+}
+#adOverlay.show{display:flex}
+#adOverlay h2{font-size:clamp(28px,6vw,46px);margin:0;color:#ffd400;letter-spacing:2px}
+#adOverlay .adBox{
+  width:min(520px,86vw);height:min(300px,42vh);
+  border-radius:18px;
+  background:linear-gradient(135deg,#2b1055,#753682 50%,#1a0f3a);
+  box-shadow:0 0 40px rgba(255,45,149,.5),inset 0 0 60px rgba(0,229,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(20px,4vw,32px);font-weight:900;font-style:italic;
+  color:#fff;position:relative;overflow:hidden;
+}
+#adOverlay .adBox::before{
+  content:"";position:absolute;inset:-50%;
+  background:conic-gradient(from 0deg,transparent,#ff2d95,#00e5ff,#ffd400,transparent);
+  animation:spin 4s linear infinite;opacity:.35;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#adOverlay .adBox span{position:relative;z-index:1;text-shadow:0 0 20px #ff2d95}
+#adTimer{font-size:clamp(56px,14vw,110px);font-weight:900;color:#fff;font-style:italic;line-height:1;text-shadow:0 0 30px #00e5ff}
+#adHint{opacity:.75;font-size:15px}
+#adSkip{
+  font:inherit;font-weight:800;font-size:18px;padding:12px 34px;
+  border:0;border-radius:40px;color:#fff;
+  background:linear-gradient(90deg,#ff2d95,#ff7a00);
+  cursor:pointer;opacity:.35;pointer-events:none;transition:opacity .3s,box-shadow .3s;
+}
+#adSkip.ready{opacity:1;pointer-events:auto;box-shadow:0 0 24px #ff2d95}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -87,6 +122,15 @@ p{margin:0;opacity:.88;line-height:1.7}
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
 
+<!-- شاشة الإعلان -->
+<div id="adOverlay">
+  <h2>🎬 إعلان</h2>
+  <div class="adBox"><span>TURBO RUSH</span></div>
+  <div id="adTimer">20</div>
+  <div id="adHint">انتظر انتهاء الإعلان للحصول على 20 ثانية إضافية</div>
+  <button id="adSkip">متابعة اللعب</button>
+</div>
+
 <script>
 const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -122,7 +166,7 @@ const pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=640+140*Math.sin(3*a
 const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5),S=1000,P=curve.getSpacedPoints(S),TL=curve.getLength(),dl=TL/S,T=[],Rt=[];
 for(let i=0;i<S;i++){const a=P[(i+1)%S],b=P[(i-1+S)%S],t=V(a.x-b.x,0,a.z-b.z).normalize();T.push(t);Rt.push(V(-t.z,0,t.x))}
 
-// ===== Road Texture (FIXED) =====
+// ===== Road Texture =====
 const roadT=ctex(256,512,(g,w,h)=>{
   g.fillStyle='#2a2a2f';g.fillRect(0,0,w,h);
   for(let i=0;i<12000;i++){
@@ -138,7 +182,7 @@ roadT.repeat.set(1,1);
 
 const curbT=ctex(64,64,(g)=>{g.fillStyle='#e8212c';g.fillRect(0,0,64,32);g.fillStyle='#f4f4f4';g.fillRect(0,32,64,32)});
 
-// ===== Grass Texture (FIXED) =====
+// ===== Grass Texture =====
 const grassT=ctex(128,128,(g,w,h)=>{
   g.fillStyle='#183a2c';g.fillRect(0,0,w,h);
   for(let i=0;i<2500;i++){
@@ -330,7 +374,6 @@ function boom(){
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-// FIXED: element references
 const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2');
 let usedCont=false;
 
@@ -351,20 +394,56 @@ go.onclick=()=>{
   st='play';ov.className='h';$('hud').style.display='block';
 };
 
-ad2.onclick=()=>{
-  if(usedCont)return;
+// ===== إعلان 20 ثانية =====
+const adOv=$('adOverlay'),adTimer=$('adTimer'),adSkip=$('adSkip'),adHint=$('adHint');
+let adInterval=null;
+
+function finishAd(){
+  if(adInterval){clearInterval(adInterval);adInterval=null}
+  adOv.classList.remove('show');
+  adSkip.classList.remove('ready');
+  adSkip.disabled=true;
+  adSkip.textContent='متابعة اللعب';
   usedCont=true;
   tl=20;inv=2;combo=0;
   st='play';ov.className='h';ad2.style.display='none';
   go.textContent='ابدأ السباق';
   toast('كمّل! +20 ثانية',1.5);
+}
+
+ad2.onclick=()=>{
+  if(usedCont)return;
+  // إظهار شاشة الإعلان
+  adOv.classList.add('show');
+  adSkip.classList.remove('ready');
+  adSkip.disabled=true;
+  adSkip.textContent='متابعة اللعب';
+  adHint.textContent='انتظر انتهاء الإعلان للحصول على 20 ثانية إضافية';
+  let sec=20;
+  adTimer.textContent=sec;
+  if(adInterval)clearInterval(adInterval);
+  adInterval=setInterval(()=>{
+    sec--;
+    adTimer.textContent=sec;
+    if(sec<=0){
+      clearInterval(adInterval);adInterval=null;
+      adHint.textContent='✅ انتهى الإعلان! يمكنك المتابعة الآن';
+      adSkip.classList.add('ready');
+      adSkip.disabled=false;
+      adSkip.textContent='✅ متابعة اللعب (+20 ثانية)';
+    }
+  },1000);
+};
+
+adSkip.onclick=()=>{
+  if(!adSkip.classList.contains('ready'))return;
+  finishAd();
 };
 
 function over(){
   st='over';
   ad2.style.display=usedCont?'none':'inline-block';
   if(score>best){best=score|0;try{localStorage.setItem('tr3_best',best)}catch(e){}}
-  // FIXED: template literal
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b>`;
   go.textContent='إعادة السباق';
   ov.className='';
@@ -485,7 +564,6 @@ function step(dt){
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   $('fx').style.opacity=Nn?.9:0;
 
-  // FIXED: HUD update
   if(play){
     $('kmh').textContent=Math.round(me.speed*3.3);
     $('t').textContent=Math.ceil(tl);
