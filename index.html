@@ -8,28 +8,26 @@
 <meta name="theme-color" content="#0b0618">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- ====== 1) إعلان Vignette (مُصلح) ====== -->
+<!-- ====== إعلانات Monetag (مؤجلة لـ DOMContentLoaded) ====== -->
 <script>
 document.addEventListener('DOMContentLoaded', function(){
-  var s = document.createElement('script');
-  s.dataset.zone = '12541451';
-  s.src = 'https://n6wxm.com/vignette.min.js';
-  document.body.appendChild(s);
+  var s1 = document.createElement('script');
+  s1.dataset.zone = '12541451';
+  s1.src = 'https://n6wxm.com/vignette.min.js';
+  document.body.appendChild(s1);
+
+  var s2 = document.createElement('script');
+  s2.dataset.zone = '12541456';
+  s2.src = 'https://nap5k.com/tag.min.js';
+  document.body.appendChild(s2);
+
+  var s3 = document.createElement('script');
+  s3.src = 'https://5gvci.com/act/files/tag.min.js?z=12541462';
+  s3.setAttribute('data-cfasync','false');
+  s3.async = true;
+  document.body.appendChild(s3);
 });
 </script>
-
-<!-- ====== 2) إعلان Popunder (مُصلح) ====== -->
-<script>
-document.addEventListener('DOMContentLoaded', function(){
-  var s = document.createElement('script');
-  s.dataset.zone = '12541456';
-  s.src = 'https://nap5k.com/tag.min.js';
-  document.body.appendChild(s);
-});
-</script>
-
-<!-- ====== 3) إعلان Push ====== -->
-<script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
 
 <script>
 if('serviceWorker' in navigator){
@@ -48,7 +46,6 @@ html,body{height:100%;margin:0;background:var(--bg);color:#fff;
   user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
-/* السماح بالسكرول في النوافذ رغم touch-action:none */
 #about, #ov, #endScreen, #adModal, #offline, #webglErr{
   touch-action:pan-y; -webkit-overflow-scrolling:touch;
 }
@@ -360,15 +357,20 @@ p{margin:0;opacity:.88;line-height:1.7}
   <button id="adSkipBtn">تخطي</button>
 </div>
 
-<!-- Three.js مع fallback (cdnjs → jsdelivr) -->
+<!-- Three.js مع fallback تلقائي -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 if (typeof THREE === 'undefined') {
   document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
 }
 </script>
+<script>
+if (typeof THREE === 'undefined') {
+  document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
 
-<!-- Global Error Handler للتشخيص على الموبايل -->
+<!-- Global Error Handler -->
 <script>
 window.addEventListener('error', function(e){
   var b = document.getElementById('errBanner');
@@ -390,7 +392,7 @@ window.addEventListener('unhandledrejection', function(e){
 
 <script>
 /* ============================================================
-   0) فحص الاتصال (مُحسَّن)
+   0) فحص الاتصال
    ============================================================ */
 const offlineEl = document.getElementById('offline');
 let onlineNow = navigator.onLine;
@@ -427,7 +429,7 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const adiff = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
 /* ============================================================
-   2) التخزين + العملات (مع حفظ الدرع)
+   2) التخزين + العملات
    ============================================================ */
 let G = {
   coins: 0,
@@ -456,7 +458,7 @@ const UPS = [['spd','⚡ سرعة قصوى'],['nit','🔵 نيترو أقوى'],
 const upCost = k => Math.round(150 * Math.pow(1.7, G.up[k]));
 
 /* ============================================================
-   3) مدير الإعلانات (مُصلح - بدون فتح روابط خارجية)
+   3) مدير الإعلانات
    ============================================================ */
 const AdManager = {
   INTERSTITIAL_EVERY_RACES: 3,
@@ -469,9 +471,7 @@ const AdManager = {
   lastInterstitial: 0,
   lastPopunder: 0,
 
-  canRewarded(){
-    return (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN);
-  },
+  canRewarded(){ return (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN); },
   canInterstitial(){
     if(G.racesPlayed < this.INTERSTITIAL_EVERY_RACES) return false;
     if(G.racesPlayed % this.INTERSTITIAL_EVERY_RACES !== 0) return false;
@@ -492,6 +492,7 @@ const AdManager = {
   _waitModal(rewardName, onReward, onFail){
     const modal = $('adModal'), cntEl = $('adCount'),
           openBtn = $('adOpenBtn'), skipBtn = $('adSkipBtn');
+    if(!modal) { onReward && onReward(); return; }
     $('adTitle').textContent = '🎁 مكافأة: ' + rewardName;
     $('adDesc').textContent = 'اضغط الزر وانتظر 5 ثوانٍ لاستلام "' + rewardName + '".';
     cntEl.textContent = '5';
@@ -500,7 +501,6 @@ const AdManager = {
     modal.classList.add('show');
 
     let started = false, timer = null, count = 5;
-
     skipBtn.onclick = ()=>{
       if(timer) clearInterval(timer);
       modal.classList.remove('show');
@@ -541,8 +541,6 @@ let passTotal=0, crashes=0, nitroUses=0;
 let lap=1, combo=0, score=0, tl=60, nitro=100, shake=0, inv=0, tm=0, hc=0, toastT=0, Nn=0;
 let lastEarn=0, lastScore=0, lastLap=1;
 let st='menu';
-
-// تحميل أفضل نتيجة
 let best = 0;
 try{ best = parseInt(localStorage.getItem('tr3_best')) || 0; }catch(e){}
 
@@ -567,10 +565,7 @@ function checkChallenges(){
       G.done[c.id] = true;
       const n = parseInt((c.reward.match(/\d+/)||[0])[0], 10);
       G.coins += n;
-      if(c.reward.includes('درع')){
-        G.shield = (G.shield||0) + 1;
-        me.shield = G.shield;
-      }
+      if(c.reward.includes('درع')){ G.shield = (G.shield||0) + 1; me.shield = G.shield; }
       if(c.reward.includes('ثانية')) tl += 20;
       saveG();
       toast('🏆 تحدٍ مكتمل: ' + c.txt + ' → ' + c.reward, 2.5);
@@ -582,13 +577,14 @@ function checkChallenges(){
 
 function updateChallengeBar(c){
   const bar = $('challengeBar'), txt = $('challengeTxt');
+  if(!bar || !txt) return;
   if(!c || st !== 'play'){ bar.style.display='none'; return; }
   bar.style.display = 'flex';
   txt.textContent = c.txt + ' → ' + c.reward;
 }
 
 /* ============================================================
-   5) Three.js (مع فحص + fallback)
+   5) Three.js
    ============================================================ */
 let R, scene, cam;
 if (typeof THREE === 'undefined') {
@@ -940,7 +936,7 @@ wh.addEventListener('pointerdown', e=>{
   const r = wh.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
   drag = {cx, cy, a: Math.atan2(e.clientY-cy, e.clientX-cx)*180/Math.PI};
-  wh.setPointerCapture(e.pointerId);
+  try{ wh.setPointerCapture(e.pointerId); }catch(_){}
   wh.style.cursor = 'grabbing';
   snd();
 });
@@ -992,6 +988,7 @@ const endScreen = $('endScreen'), endStats = $('endStats'), endRewards = $('endR
 
 function toast(t, d){
   const e = $('toast');
+  if(!e) return;
   e.textContent = t;
   e.style.opacity = 1;
   toastT = d;
@@ -1010,8 +1007,9 @@ function place(){
 }
 
 function renderGar(){
-  $('cn').textContent = '🪙 ' + G.coins;
-  const el = $('gar'); el.innerHTML = '';
+  const cn = $('cn'); if(cn) cn.textContent = '🪙 ' + G.coins;
+  const el = $('gar'); if(!el) return;
+  el.innerHTML = '';
   UPS.forEach(([k,n])=>{
     const l = G.up[k], full = l >= 5;
     const r = document.createElement('div'); r.className = 'gr';
@@ -1034,6 +1032,7 @@ function renderGar(){
 
 $('garBtn').onclick = ()=>{
   const g = $('gar');
+  if(!g) return;
   g.style.display = g.style.display === 'flex' ? 'none' : 'flex';
   renderGar();
 };
@@ -1045,6 +1044,7 @@ const giftBtn = $('giftBtn');
 const giftBadge = $('giftBadge');
 
 function updateGiftBtn(){
+  if(!giftBtn) return;
   if(G.giftUsed){
     giftBtn.disabled = true;
     giftBtn.textContent = '✅ تم فتح صندوق اليوم';
@@ -1056,34 +1056,35 @@ function updateGiftBtn(){
 }
 updateGiftBtn();
 
-giftBtn.onclick = ()=>{
-  if(G.giftUsed) return;
-  const baseReward = 50 + Math.floor(Math.random()*150);
+if(giftBtn){
+  giftBtn.onclick = ()=>{
+    if(G.giftUsed) return;
+    const baseReward = 50 + Math.floor(Math.random()*150);
 
-  AdManager.showRewarded(
-    'مضاعفة صندوق اليوم (×3)',
-    ()=>{
-      G.coins += baseReward * 3;
-      G.giftUsed = true;
-      saveG(); renderGar(); updateGiftBtn();
-      toast('💎 +' + (baseReward*3) + ' عملة!', 2.5);
-    },
-    ()=>{
-      G.coins += baseReward;
-      G.giftUsed = true;
-      saveG(); renderGar(); updateGiftBtn();
-      toast('🎁 +' + baseReward + ' عملة (بدون مضاعفة)', 2);
-    }
-  );
-};
+    AdManager.showRewarded(
+      'مضاعفة صندوق اليوم (×3)',
+      ()=>{
+        G.coins += baseReward * 3;
+        G.giftUsed = true;
+        saveG(); renderGar(); updateGiftBtn();
+        toast('💎 +' + (baseReward*3) + ' عملة!', 2.5);
+      },
+      ()=>{
+        G.coins += baseReward;
+        G.giftUsed = true;
+        saveG(); renderGar(); updateGiftBtn();
+        toast('🎁 +' + baseReward + ' عملة (بدون مضاعفة)', 2);
+      }
+    );
+  };
+}
 
 /* ============================================================
    11) بدء / إنهاء السباق
    ============================================================ */
 go.onclick = ()=>{
   if(!onlineNow){ showOffline(true); return; }
-  $('gar').style.display = 'none';
-  // محاولة fullscreen (تعمل على Android، تفشل بأمان على iOS)
+  const g = $('gar'); if(g) g.style.display = 'none';
   try{
     if(document.documentElement.requestFullscreen){
       document.documentElement.requestFullscreen().catch(()=>{});
@@ -1144,14 +1145,16 @@ function showEndScreen(){
   $('challengeBar').style.display = 'none';
   ov.className = 'h';
 
-  endStats.innerHTML =
-    `نقاطك: <b>${lastScore}</b> • أفضل: <b>${best}</b><br>` +
-    `🪙 ربحت <b>${lastEarn}</b> عملة` +
-    (me.shield > 0 ? `<br>🛡️ عندك ${me.shield} درع` : '');
+  if(endStats){
+    endStats.innerHTML =
+      `نقاطك: <b>${lastScore}</b> • أفضل: <b>${best}</b><br>` +
+      `🪙 ربحت <b>${lastEarn}</b> عملة` +
+      (me.shield > 0 ? `<br>🛡️ عندك ${me.shield} درع` : '');
+  }
 
-  endRewards.innerHTML = '';
+  if(endRewards) endRewards.innerHTML = '';
 
-  if(AdManager.canRewarded()){
+  if(endRewards && AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn primary';
     btn.innerHTML = `🎬 ضاعف عملاتك (+${lastEarn} 🪙) <span class="tag">إعلان قصير</span>`;
@@ -1162,7 +1165,7 @@ function showEndScreen(){
         ()=>{
           G.coins += lastEarn;
           saveG(); renderGar(); btn.remove();
-          endStats.innerHTML += `<br>🎉 <b style="color:#ffd400">+${lastEarn} عملة إضافية!</b>`;
+          if(endStats) endStats.innerHTML += `<br>🎉 <b style="color:#ffd400">+${lastEarn} عملة إضافية!</b>`;
           toast('🎉 تمت المضاعفة!', 1.5);
         },
         ()=>{ btn.disabled = false; toast('تم تخطي الإعلان', 1); }
@@ -1171,7 +1174,7 @@ function showEndScreen(){
     endRewards.appendChild(btn);
   }
 
-  if(AdManager.canRewarded()){
+  if(endRewards && AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn secondary';
     btn.innerHTML = `🛡️ احصل على درع مجاني <span class="tag">إعلان قصير</span>`;
@@ -1183,7 +1186,7 @@ function showEndScreen(){
           G.shield = (G.shield||0) + 1;
           me.shield = G.shield;
           saveG(); btn.remove();
-          endStats.innerHTML += `<br>🛡️ <b style="color:#00e5ff">+1 درع!</b>`;
+          if(endStats) endStats.innerHTML += `<br>🛡️ <b style="color:#00e5ff">+1 درع!</b>`;
           toast('🛡️ حصلت على درع!', 1.5);
         },
         ()=>{ btn.disabled = false; }
@@ -1192,7 +1195,7 @@ function showEndScreen(){
     endRewards.appendChild(btn);
   }
 
-  if(AdManager.canRewarded()){
+  if(endRewards && AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn secondary';
     btn.innerHTML = `⏱ كمّل +20 ثانية <span class="tag">إعلان قصير</span>`;
@@ -1214,29 +1217,31 @@ function showEndScreen(){
     endRewards.appendChild(btn);
   }
 
-  const btnReplay = document.createElement('button');
-  btnReplay.className = 'rewardBtn plain';
-  btnReplay.innerHTML = '🔄 العب مرة أخرى';
-  btnReplay.onclick = ()=>{
-    endScreen.classList.remove('show');
-    go.click();
-  };
-  endRewards.appendChild(btnReplay);
+  if(endRewards){
+    const btnReplay = document.createElement('button');
+    btnReplay.className = 'rewardBtn plain';
+    btnReplay.innerHTML = '🔄 العب مرة أخرى';
+    btnReplay.onclick = ()=>{
+      endScreen.classList.remove('show');
+      go.click();
+    };
+    endRewards.appendChild(btnReplay);
 
-  const btnHome = document.createElement('button');
-  btnHome.className = 'rewardBtn plain';
-  btnHome.innerHTML = '🏠 القائمة الرئيسية';
-  btnHome.onclick = ()=>{
-    endScreen.classList.remove('show');
-    st = 'menu';
-    ov.className = '';
-    $('hud').style.display = 'none';
-    go.textContent = 'ابدأ السباق';
-    msg.innerHTML =
-      `سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!<br>` +
-      `<small>🪙 ${G.coins} عملة • 🏆 أفضل نتيجة: ${best}</small>`;
-  };
-  endRewards.appendChild(btnHome);
+    const btnHome = document.createElement('button');
+    btnHome.className = 'rewardBtn plain';
+    btnHome.innerHTML = '🏠 القائمة الرئيسية';
+    btnHome.onclick = ()=>{
+      endScreen.classList.remove('show');
+      st = 'menu';
+      ov.className = '';
+      $('hud').style.display = 'none';
+      go.textContent = 'ابدأ السباق';
+      if(msg) msg.innerHTML =
+        `سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!<br>` +
+        `<small>🪙 ${G.coins} عملة • 🏆 أفضل نتيجة: ${best}</small>`;
+    };
+    endRewards.appendChild(btnHome);
+  }
 
   endScreen.classList.add('show');
 }
@@ -1342,7 +1347,7 @@ function step(dt){
         } else {
           crashes++;
           toast('تصادم! -2 ثانية', 1);
-          $('fl').style.opacity = .5;
+          const fl = $('fl'); if(fl) fl.style.opacity = .5;
           boom();
         }
         me.speed = Math.min(me.speed, a.sp*.5);
@@ -1407,18 +1412,17 @@ function step(dt){
 
   if(shake > 0) shake = Math.max(0, shake - dt*2.2);
   const fl = $('fl');
-  if(+fl.style.opacity > 0) fl.style.opacity = Math.max(0, fl.style.opacity - dt*2);
-  if(toastT > 0){ toastT -= dt; if(toastT <= 0) $('toast').style.opacity = 0; }
-  $('fx').style.opacity = Nn ? .9 : 0;
+  if(fl && +fl.style.opacity > 0) fl.style.opacity = Math.max(0, fl.style.opacity - dt*2);
+  if(toastT > 0){ toastT -= dt; if(toastT <= 0){ const tEl = $('toast'); if(tEl) tEl.style.opacity = 0; } }
+  const fx = $('fx'); if(fx) fx.style.opacity = Nn ? .9 : 0;
 
   if(play){
-    $('kmh').textContent = Math.round(me.speed*3.3);
-    $('t').textContent = Math.ceil(tl);
-    $('t').style.color = tl<10 ? '#ff4d4d' : '#fff';
-    $('nb').style.width = nitro + '%';
-    $('s').textContent = score|0;
-    $('cb').textContent = combo>1 ? 'كومبو x'+combo : '';
-    $('lp').textContent = 'لفة ' + lap;
+    const kmh = $('kmh'); if(kmh) kmh.textContent = Math.round(me.speed*3.3);
+    const tEl = $('t'); if(tEl){ tEl.textContent = Math.ceil(tl); tEl.style.color = tl<10 ? '#ff4d4d' : '#fff'; }
+    const nb = $('nb'); if(nb) nb.style.width = nitro + '%';
+    const sEl = $('s'); if(sEl) sEl.textContent = score|0;
+    const cb = $('cb'); if(cb) cb.textContent = combo>1 ? 'كومبو x'+combo : '';
+    const lp = $('lp'); if(lp) lp.textContent = 'لفة ' + lap;
   }
   if(au && gn){
     gn.gain.value = play ? .05 : .02;
@@ -1427,11 +1431,11 @@ function step(dt){
 }
 
 /* ============================================================
-   13) صفحة "عن اللعبة" + بدء التشغيل
+   13) عن اللعبة + بدء التشغيل
    ============================================================ */
 const aboutEl = $('about');
-$('aboutBtn').onclick = ()=>{ aboutEl.classList.add('show'); };
-$('aboutClose').onclick = ()=>{ aboutEl.classList.remove('show'); };
+const aboutBtn = $('aboutBtn'); if(aboutBtn) aboutBtn.onclick = ()=> aboutEl.classList.add('show');
+const aboutClose = $('aboutClose'); if(aboutClose) aboutClose.onclick = ()=> aboutEl.classList.remove('show');
 
 place();
 renderGar();
@@ -1441,7 +1445,6 @@ let lt = performance.now();
 function loop(t){
   const dt = Math.min(.05, (t - lt)/1000);
   lt = t;
-  // ✅ الرسم شغال دايماً — حتى لو الاتصال اتقطع
   step(dt);
   R.render(scene, cam);
   requestAnimationFrame(loop);
