@@ -224,9 +224,13 @@ p{margin:0;opacity:.88;line-height:1.7}
   gap:14px;padding:30px;text-align:center}
 #webglErr.show{display:flex}
 #webglErr h2{color:var(--p);margin:0}
+#errBanner{position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;
+  padding:6px 10px;font:12px monospace;z-index:9999;direction:ltr;text-align:left;
+  display:none;word-break:break-word}
 </style>
 </head>
 <body>
+<div id="errBanner"></div>
 <div id="rot">حوّل التابلت للوضع الأفقي عشان تلعب 🔄</div>
 
 <div id="offline">
@@ -237,7 +241,8 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <div id="webglErr">
   <h2>⚠️ تعذّر تشغيل الرسومات</h2>
-  <p>جهازك أو متصفحك لا يدعم WebGL.<br>جرّب متصفح Chrome أو حدّث المتصفح.</p>
+  <p id="webglErrMsg">جهازك أو متصفحك لا يدعم WebGL.<br>جرّب متصفح Chrome أو حدّث المتصفح.</p>
+  <button onclick="location.reload()" style="padding:10px 24px;border:0;border-radius:20px;background:#ff2d95;color:#fff;font-weight:800;cursor:pointer">🔄 إعادة المحاولة</button>
 </div>
 
 <div id="fx"></div><div id="fl"></div>
@@ -355,7 +360,33 @@ p{margin:0;opacity:.88;line-height:1.7}
   <button id="adSkipBtn">تخطي</button>
 </div>
 
+<!-- Three.js مع fallback (cdnjs → jsdelivr) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (typeof THREE === 'undefined') {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+
+<!-- Global Error Handler للتشخيص على الموبايل -->
+<script>
+window.addEventListener('error', function(e){
+  var b = document.getElementById('errBanner');
+  if (b) {
+    b.style.display = 'block';
+    b.textContent = 'ERR: ' + (e.message||'') + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'');
+  }
+  console.error('GLOBAL ERROR:', e.message, e.filename, e.lineno);
+});
+window.addEventListener('unhandledrejection', function(e){
+  var b = document.getElementById('errBanner');
+  if (b) {
+    b.style.display = 'block';
+    b.textContent = 'PROMISE ERR: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+  }
+  console.error('UNHANDLED REJECTION:', e.reason);
+});
+</script>
 
 <script>
 /* ============================================================
@@ -439,16 +470,14 @@ const AdManager = {
   lastPopunder: 0,
 
   canRewarded(){
-    return isOnline() && (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN);
+    return (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN);
   },
   canInterstitial(){
-    if(!isOnline()) return false;
     if(G.racesPlayed < this.INTERSTITIAL_EVERY_RACES) return false;
     if(G.racesPlayed % this.INTERSTITIAL_EVERY_RACES !== 0) return false;
     return (Date.now() - this.lastInterstitial > this.INTERSTITIAL_COOLDOWN);
   },
   canPopunder(){
-    if(!isOnline()) return false;
     if(G.racesPlayed < this.POPUNDER_MIN_RACES) return false;
     if(Math.random() > 0.5) return false;
     return (Date.now() - this.lastPopunder > this.POPUNDER_COOLDOWN);
@@ -460,7 +489,6 @@ const AdManager = {
     this._waitModal(rewardName, onReward, onFail);
   },
 
-  // انتظار 5 ثوانٍ بدون فتح روابط خارجية (آمن لسياسة Monetag)
   _waitModal(rewardName, onReward, onFail){
     const modal = $('adModal'), cntEl = $('adCount'),
           openBtn = $('adOpenBtn'), skipBtn = $('adSkipBtn');
@@ -503,7 +531,6 @@ const AdManager = {
   showPopunder(){
     this.lastPopunder = Date.now();
     G.totalAdsWatched++; saveG();
-    // Monetag Popunder بيتشغل تلقائياً — مفيش داعي لفتح روابط
   }
 };
 
@@ -561,13 +588,19 @@ function updateChallengeBar(c){
 }
 
 /* ============================================================
-   5) Three.js
+   5) Three.js (مع فحص + fallback)
    ============================================================ */
 let R, scene, cam;
+if (typeof THREE === 'undefined') {
+  $('webglErr').classList.add('show');
+  $('webglErrMsg').innerHTML = 'تعذّر تحميل مكتبة الرسم (Three.js).<br>تحقق من الاتصال بالإنترنت أو أعد المحاولة.';
+  throw new Error('THREE missing');
+}
 try{
   R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 }catch(e){
   $('webglErr').classList.add('show');
+  $('webglErrMsg').innerHTML = 'متصفحك لا يدعم WebGL.<br>جرّب Chrome أو حدّث المتصفح.';
   throw e;
 }
 R.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
@@ -580,11 +613,14 @@ document.body.prepend(R.domElement);
 
 scene = new THREE.Scene();
 cam = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 4500);
-addEventListener('resize', ()=>{
+function onResize(){
   R.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth/innerHeight;
   cam.updateProjectionMatrix();
-});
+}
+addEventListener('resize', onResize);
+addEventListener('orientationchange', ()=> setTimeout(onResize, 200));
+document.addEventListener('fullscreenchange', ()=> setTimeout(onResize, 100));
 
 function ctex(w,h,fn){
   const c = document.createElement('canvas');
@@ -1045,11 +1081,19 @@ giftBtn.onclick = ()=>{
    11) بدء / إنهاء السباق
    ============================================================ */
 go.onclick = ()=>{
-  if(!isOnline()){ showOffline(true); return; }
+  if(!onlineNow){ showOffline(true); return; }
   $('gar').style.display = 'none';
   // محاولة fullscreen (تعمل على Android، تفشل بأمان على iOS)
-  try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
-  try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
+  try{
+    if(document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    }
+  }catch(e){}
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      screen.orientation.lock('landscape').catch(()=>{});
+    }
+  }catch(e){}
 
   snd();
   place();
@@ -1072,7 +1116,6 @@ function over(){
   G.racesPlayed++;
   saveG();
 
-  // إيقاف الصوت
   if(au && gn) gn.gain.value = 0;
 
   const baseEarn = Math.floor(score/8) + lap*5;
@@ -1270,7 +1313,6 @@ function step(dt){
     score += me.speed * dt * .12 * (1 + Math.min(combo, 10)*.1);
     inv = Math.max(0, inv - dt);
 
-    // throttle فحص التحديات (كل 0.2 ثانية بدل كل frame)
     if((tm*10|0) % 2 === 0) checkChallenges();
   } else {
     me.speed = Math.max(0, me.speed - 40*dt);
@@ -1324,7 +1366,6 @@ function step(dt){
   const g = me.g;
   g.position.set(me.pos.x, 0, me.pos.z);
   g.rotation.y = me.h;
-  // وميض بعد التصادم
   g.visible = inv > 0 ? (Math.floor(tm*10) % 2 === 0) : true;
   const ud = g.userData;
   ud.body.rotation.z += (-me.steer*Math.min(sp,1)*.07 - ud.body.rotation.z) * Math.min(1, dt*6);
@@ -1400,10 +1441,9 @@ let lt = performance.now();
 function loop(t){
   const dt = Math.min(.05, (t - lt)/1000);
   lt = t;
-  if(isOnline()){
-    step(dt);
-    R.render(scene, cam);
-  }
+  // ✅ الرسم شغال دايماً — حتى لو الاتصال اتقطع
+  step(dt);
+  R.render(scene, cam);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
