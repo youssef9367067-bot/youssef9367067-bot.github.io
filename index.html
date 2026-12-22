@@ -3,19 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0618">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- ====== 1) إعلان Vignette الحقيقي ====== -->
-<script>(function(s){s.dataset.zone='12541451',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<!-- ====== 1) إعلان Vignette (مُصلح) ====== -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var s = document.createElement('script');
+  s.dataset.zone = '12541451';
+  s.src = 'https://n6wxm.com/vignette.min.js';
+  document.body.appendChild(s);
+});
+</script>
 
-<!-- ====== 2) إعلان Popunder الحقيقي ====== -->
-<script>(function(s){s.dataset.zone='12541456',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<!-- ====== 2) إعلان Popunder (مُصلح) ====== -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var s = document.createElement('script');
+  s.dataset.zone = '12541456';
+  s.src = 'https://nap5k.com/tag.min.js';
+  document.body.appendChild(s);
+});
+</script>
 
-<!-- ====== 3) إعلان Push الحقيقي ====== -->
+<!-- ====== 3) إعلان Push ====== -->
 <script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
+
 <script>
 if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){
+  window.addEventListener('load', function(){
     navigator.serviceWorker.register('/sw.js').catch(function(){});
   });
 }
@@ -23,12 +41,18 @@ if('serviceWorker' in navigator){
 
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;--g:#ffd400;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;
   font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;
-  user-select:none;-webkit-user-select:none}
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+/* السماح بالسكرول في النوافذ رغم touch-action:none */
+#about, #ov, #endScreen, #adModal, #offline, #webglErr{
+  touch-action:pan-y; -webkit-overflow-scrolling:touch;
+}
+
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
   background:#0b0618;text-align:center;font-size:clamp(20px,5vw,30px);font-weight:800;padding:24px;line-height:1.8}
 @media (orientation:portrait){#rot{display:flex}}
@@ -40,7 +64,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 #tm b{font-size:clamp(34px,8vw,52px)}
 #tm i{display:block;width:min(240px,34vw);height:8px;background:rgba(255,255,255,.2);
   border-radius:5px;margin:2px auto 0;overflow:hidden}
-#nb{display:block;height:100%;width:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#nb{display:block;height:100%;width:100%;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .1s linear}
 #sc{position:absolute;right:18px;top:calc(12px + env(safe-area-inset-top,0px));text-align:right}
 #sc b{font-size:clamp(26px,6vw,40px);display:block}#cb{color:var(--g);font-weight:800}
 #lp{position:absolute;left:18px;top:calc(92px + env(safe-area-inset-top,0px));color:#ffb300;font-weight:800}
@@ -49,7 +73,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
   text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
 #fx{position:fixed;inset:0;pointer-events:none;
   box-shadow:inset 0 0 160px 30px rgba(0,229,255,.55);opacity:0;transition:opacity .2s;z-index:3}
-#fl{position:fixed;inset:0;pointer-events:none;background:#f22;opacity:0;z-index:3}
+#fl{position:fixed;inset:0;pointer-events:none;background:#f22;opacity:0;z-index:3;transition:opacity .15s}
 
 #wh{position:fixed;right:3vw;bottom:3vh;width:min(34vh,300px);height:min(34vh,300px);
   z-index:5;cursor:grab;touch-action:none;
@@ -327,7 +351,7 @@ p{margin:0;opacity:.88;line-height:1.7}
   <h3 id="adTitle">🎁 مكافأة إعلانية</h3>
   <p id="adDesc">شاهد إعلاناً قصيراً لتحصل على المكافأة.</p>
   <div id="adCount">5</div>
-  <button id="adOpenBtn">📺 افتح الإعلان</button>
+  <button id="adOpenBtn">📺 ابدأ الانتظار</button>
   <button id="adSkipBtn">تخطي</button>
 </div>
 
@@ -335,7 +359,7 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <script>
 /* ============================================================
-   0) فحص الاتصال (مُصلح)
+   0) فحص الاتصال (مُحسَّن)
    ============================================================ */
 const offlineEl = document.getElementById('offline');
 let onlineNow = navigator.onLine;
@@ -343,14 +367,15 @@ let onlineNow = navigator.onLine;
 function showOffline(show){ offlineEl.classList.toggle('show', !!show); }
 function isOnline(){ return onlineNow; }
 
-function realCheckOnline(){
-  return new Promise(resolve=>{
-    const img = new Image();
-    const t = setTimeout(()=> resolve(false), 2500);
-    img.onload = ()=>{ clearTimeout(t); resolve(true); };
-    img.onerror = ()=>{ clearTimeout(t); resolve(false); };
-    img.src = 'https://www.google.com/favicon.ico?t=' + Date.now();
-  });
+async function realCheckOnline(){
+  if(!navigator.onLine) return false;
+  try{
+    await fetch('https://www.google.com/generate_204?t=' + Date.now(),
+                {method:'HEAD', mode:'no-cors', cache:'no-store'});
+    return true;
+  }catch(e){
+    return false;
+  }
 }
 
 realCheckOnline().then(ok=>{
@@ -358,8 +383,8 @@ realCheckOnline().then(ok=>{
   showOffline(!ok);
 });
 
-window.addEventListener('online', ()=>{ onlineNow = true; showOffline(false); });
-window.addEventListener('offline', ()=>{ onlineNow = false; showOffline(true); });
+window.addEventListener('online',  ()=>{ onlineNow = true;  showOffline(false); });
+window.addEventListener('offline', ()=>{ onlineNow = false; showOffline(true);  });
 </script>
 
 <script>
@@ -371,16 +396,23 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const adiff = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
 /* ============================================================
-   2) التخزين + العملات
+   2) التخزين + العملات (مع حفظ الدرع)
    ============================================================ */
 let G = {
-  coins:0, up:{spd:0,nit:0,time:0},
-  gift:'', done:{}, totalUpgrades:0,
-  giftUsed:false, lastAdShown:0, racesPlayed:0, totalAdsWatched:0
+  coins: 0,
+  up: {spd:0, nit:0, time:0},
+  gift: '',
+  done: {},
+  totalUpgrades: 0,
+  giftUsed: false,
+  lastAdShown: 0,
+  racesPlayed: 0,
+  totalAdsWatched: 0,
+  shield: 0
 };
 try{
   const x = JSON.parse(localStorage.getItem('tr3_g'));
-  if(x && x.up){ G = {...G, ...x}; G.done=G.done||{}; }
+  if(x && x.up){ G = {...G, ...x}; G.done = G.done || {}; }
 }catch(e){}
 const saveG = () => { try{ localStorage.setItem('tr3_g', JSON.stringify(G)); }catch(e){} };
 
@@ -393,7 +425,7 @@ const UPS = [['spd','⚡ سرعة قصوى'],['nit','🔵 نيترو أقوى'],
 const upCost = k => Math.round(150 * Math.pow(1.7, G.up[k]));
 
 /* ============================================================
-   3) مدير الإعلانات (يستخدم Monetag الحقيقي + Modal احتياطي)
+   3) مدير الإعلانات (مُصلح - بدون فتح روابط خارجية)
    ============================================================ */
 const AdManager = {
   INTERSTITIAL_EVERY_RACES: 3,
@@ -402,7 +434,9 @@ const AdManager = {
   POPUNDER_COOLDOWN: 20 * 60_000,
   POPUNDER_MIN_RACES: 5,
 
-  lastRewarded: 0, lastInterstitial: 0, lastPopunder: 0,
+  lastRewarded: 0,
+  lastInterstitial: 0,
+  lastPopunder: 0,
 
   canRewarded(){
     return isOnline() && (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN);
@@ -423,17 +457,18 @@ const AdManager = {
   showRewarded(rewardName, onReward, onFail){
     this.lastRewarded = Date.now();
     G.totalAdsWatched++; saveG();
-    this._fallbackModal(rewardName, onReward, onFail);
+    this._waitModal(rewardName, onReward, onFail);
   },
 
-  _fallbackModal(rewardName, onReward, onFail){
+  // انتظار 5 ثوانٍ بدون فتح روابط خارجية (آمن لسياسة Monetag)
+  _waitModal(rewardName, onReward, onFail){
     const modal = $('adModal'), cntEl = $('adCount'),
           openBtn = $('adOpenBtn'), skipBtn = $('adSkipBtn');
     $('adTitle').textContent = '🎁 مكافأة: ' + rewardName;
-    $('adDesc').textContent = 'اضغط فتح الإعلان وانتظر 5 ثوانٍ لاستلام "' + rewardName + '".';
+    $('adDesc').textContent = 'اضغط الزر وانتظر 5 ثوانٍ لاستلام "' + rewardName + '".';
     cntEl.textContent = '5';
     openBtn.disabled = false;
-    openBtn.textContent = '📺 افتح الإعلان';
+    openBtn.textContent = '📺 ابدأ الانتظار';
     modal.classList.add('show');
 
     let started = false, timer = null, count = 5;
@@ -446,7 +481,7 @@ const AdManager = {
     openBtn.onclick = ()=>{
       if(started) return;
       started = true; openBtn.disabled = true;
-      try{ window.open("https://uplcm.com/4/12541447", '_blank', 'noopener'); }catch(e){}
+      openBtn.textContent = '⏳ انتظر...';
       timer = setInterval(()=>{
         count--; cntEl.textContent = count;
         if(count <= 0){
@@ -468,7 +503,7 @@ const AdManager = {
   showPopunder(){
     this.lastPopunder = Date.now();
     G.totalAdsWatched++; saveG();
-    try{ window.open("https://uplcm.com/4/12541447", '_blank', 'noopener'); }catch(e){}
+    // Monetag Popunder بيتشغل تلقائياً — مفيش داعي لفتح روابط
   }
 };
 
@@ -476,32 +511,39 @@ const AdManager = {
    4) التحديات
    ============================================================ */
 let passTotal=0, crashes=0, nitroUses=0;
-let lap=1, combo=0, score=0, tl=60, nitro=100, shake=0, inv=0, tm=0, best=0, hc=0, toastT=0, Nn=0;
+let lap=1, combo=0, score=0, tl=60, nitro=100, shake=0, inv=0, tm=0, hc=0, toastT=0, Nn=0;
 let lastEarn=0, lastScore=0, lastLap=1;
 let st='menu';
 
+// تحميل أفضل نتيجة
+let best = 0;
+try{ best = parseInt(localStorage.getItem('tr3_best')) || 0; }catch(e){}
+
 const CHALLENGES = [
-  {id:'lap3',   txt:'3 لفات',                reward:'+100 🪙', check:()=>lap>=3},
-  {id:'lap6',   txt:'6 لفات متتالية',         reward:'+200 🪙 + درع', check:()=>lap>=6},
-  {id:'pass5',  txt:'تخطي 5 عربيات',          reward:'+150 🪙', check:()=>passTotal>=5},
-  {id:'pass8',  txt:'تخطي 8 عربيات',          reward:'+300 🪙', check:()=>passTotal>=8},
-  {id:'high90', txt:'سرعة 90 كم/س',           reward:'+100 🪙', check:()=>me.speed*3.3>=90},
-  {id:'combo5', txt:'كومبو ×5',               reward:'+200 🪙', check:()=>combo>=5},
-  {id:'score500', txt:'5000 نقطة',            reward:'+250 🪙', check:()=>score>=5000},
-  {id:'score1000',txt:'10000 نقطة',           reward:'+400 🪙', check:()=>score>=10000},
-  {id:'crash3', txt:'3 تصادمات',              reward:'+20 ثانية', check:()=>crashes>=3},
-  {id:'nitro5', txt:'استخدام نيترو 5 مرات',   reward:'+150 🪙', check:()=>nitroUses>=5}
+  {id:'lap3',     txt:'3 لفات',                reward:'+100 🪙',        check:()=>lap>=3},
+  {id:'lap6',     txt:'6 لفات متتالية',         reward:'+200 🪙 + درع',  check:()=>lap>=6},
+  {id:'pass5',    txt:'تخطي 5 عربيات',          reward:'+150 🪙',        check:()=>passTotal>=5},
+  {id:'pass8',    txt:'تخطي 8 عربيات',          reward:'+300 🪙',        check:()=>passTotal>=8},
+  {id:'high90',   txt:'سرعة 90 كم/س',           reward:'+100 🪙',        check:()=>me && me.speed*3.3>=90},
+  {id:'combo5',   txt:'كومبو ×5',               reward:'+200 🪙',        check:()=>combo>=5},
+  {id:'score500', txt:'5000 نقطة',              reward:'+250 🪙',        check:()=>score>=5000},
+  {id:'score1000',txt:'10000 نقطة',             reward:'+400 🪙',        check:()=>score>=10000},
+  {id:'crash3',   txt:'3 تصادمات',              reward:'+20 ثانية',      check:()=>crashes>=3},
+  {id:'nitro5',   txt:'استخدام نيترو 5 مرات',   reward:'+150 🪙',        check:()=>nitroUses>=5}
 ];
 
 function checkChallenges(){
-  if(st!=='play') return;
+  if(st !== 'play') return;
   for(const c of CHALLENGES){
     if(G.done[c.id]) continue;
     if(c.check()){
       G.done[c.id] = true;
       const n = parseInt((c.reward.match(/\d+/)||[0])[0], 10);
       G.coins += n;
-      if(c.reward.includes('درع')) me.shield = (me.shield||0) + 1;
+      if(c.reward.includes('درع')){
+        G.shield = (G.shield||0) + 1;
+        me.shield = G.shield;
+      }
       if(c.reward.includes('ثانية')) tl += 20;
       saveG();
       toast('🏆 تحدٍ مكتمل: ' + c.txt + ' → ' + c.reward, 2.5);
@@ -534,7 +576,6 @@ R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.1;
-R.outputEncoding = THREE.sRGBEncoding;
 document.body.prepend(R.domElement);
 
 scene = new THREE.Scene();
@@ -824,7 +865,8 @@ PAL.forEach((c,i)=>{
   cs.appendChild(b);
 });
 
-const me = {g:mk(PAL[0], true), pos:V(0,0,0), h:0, speed:0, idx:0, steer:0, shield:0};
+const me = {g: mk(PAL[0], true), pos: V(0,0,0), h: 0, speed: 0, idx: 0, steer: 0, shield: G.shield || 0};
+
 const AC = [0xe8e8f0, 0x2d6bff, 0xe63946, 0x2bd47d, 0x9b5cff, 0x222831, 0xff7a00];
 const ai = [];
 for(let i=0;i<26;i++){
@@ -925,6 +967,7 @@ function place(){
   me.h = Math.atan2(T[0].x, T[0].z);
   hc = me.h;
   me.speed = 0; me.steer = 0;
+  me.shield = G.shield || 0;
   wAng = 0;
   ai.forEach((a,i)=>{ a.u = 90 + i*(S-200)/ai.length; a.rel = 1; });
   passTotal = 0; crashes = 0; nitroUses = 0;
@@ -1004,8 +1047,9 @@ giftBtn.onclick = ()=>{
 go.onclick = ()=>{
   if(!isOnline()){ showOffline(true); return; }
   $('gar').style.display = 'none';
+  // محاولة fullscreen (تعمل على Android، تفشل بأمان على iOS)
   try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
-  try{ screen.orientation && screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
+  try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
 
   snd();
   place();
@@ -1027,6 +1071,9 @@ function over(){
   st = 'over';
   G.racesPlayed++;
   saveG();
+
+  // إيقاف الصوت
+  if(au && gn) gn.gain.value = 0;
 
   const baseEarn = Math.floor(score/8) + lap*5;
   lastEarn = baseEarn;
@@ -1090,7 +1137,8 @@ function showEndScreen(){
       AdManager.showRewarded(
         'درع واقٍ',
         ()=>{
-          me.shield = (me.shield||0) + 1;
+          G.shield = (G.shield||0) + 1;
+          me.shield = G.shield;
           saveG(); btn.remove();
           endStats.innerHTML += `<br>🛡️ <b style="color:#00e5ff">+1 درع!</b>`;
           toast('🛡️ حصلت على درع!', 1.5);
@@ -1221,7 +1269,9 @@ function step(dt){
 
     score += me.speed * dt * .12 * (1 + Math.min(combo, 10)*.1);
     inv = Math.max(0, inv - dt);
-    checkChallenges();
+
+    // throttle فحص التحديات (كل 0.2 ثانية بدل كل frame)
+    if((tm*10|0) % 2 === 0) checkChallenges();
   } else {
     me.speed = Math.max(0, me.speed - 40*dt);
     me.steer += (0 - me.steer) * Math.min(1, dt*5);
@@ -1244,18 +1294,20 @@ function step(dt){
       if(Math.abs(fw) < 4.4 && Math.abs(lt) < 1.95 && inv <= 0){
         if(me.shield > 0){
           me.shield--;
+          G.shield = me.shield;
+          saveG();
           toast('🛡️ الدرع حماك!', 1.5);
         } else {
           crashes++;
+          toast('تصادم! -2 ثانية', 1);
+          $('fl').style.opacity = .5;
+          boom();
         }
         me.speed = Math.min(me.speed, a.sp*.5);
         shake = 1; inv = 1.2; combo = 0;
         tl = Math.max(0, tl - 2);
         me.pos.x -= -fz * Math.sign(lt) * .6;
         me.pos.z -=  fx * Math.sign(lt) * .6;
-        toast(me.shield > 0 ? '' : 'تصادم! -2 ثانية', 1);
-        boom();
-        $('fl').style.opacity = .5;
       }
       const rel = ((a.u - me.idx + S*1.5) % S) - S/2;
       if(a.rel > 0 && rel <= 0 && a.rel < 14 && Math.abs(lt) < 8){
@@ -1272,6 +1324,8 @@ function step(dt){
   const g = me.g;
   g.position.set(me.pos.x, 0, me.pos.z);
   g.rotation.y = me.h;
+  // وميض بعد التصادم
+  g.visible = inv > 0 ? (Math.floor(tm*10) % 2 === 0) : true;
   const ud = g.userData;
   ud.body.rotation.z += (-me.steer*Math.min(sp,1)*.07 - ud.body.rotation.z) * Math.min(1, dt*6);
   ud.body.rotation.x += ((play && K.B ? .035 : -Math.min(sp,1)*.015) - ud.body.rotation.x) * Math.min(1, dt*4);
@@ -1325,7 +1379,7 @@ function step(dt){
     $('cb').textContent = combo>1 ? 'كومبو x'+combo : '';
     $('lp').textContent = 'لفة ' + lap;
   }
-  if(au){
+  if(au && gn){
     gn.gain.value = play ? .05 : .02;
     osc.frequency.value = 45 + Math.min(sp,1.5)*190 + (Nn ? 30 : 0);
   }
@@ -1353,9 +1407,6 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-
-window.addEventListener('offline', ()=> showOffline(true));
-window.addEventListener('online',  ()=> showOffline(false));
 </script>
 </body>
 </html>
