@@ -8,9 +8,13 @@
 <meta name="theme-color" content="#0b0618">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- ====== إعلانات Monetag الحقيقية ====== -->
+<!-- ====== 1) Vignette (Zone 12541451) ====== -->
 <script>(function(s){s.dataset.zone='12541451',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<!-- ====== 2) In-Page Push (Zone 12541456) ====== -->
 <script>(function(s){s.dataset.zone='12541456',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<!-- ====== 3) Push (Zone 12541462) ====== -->
 <script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
 <script>
 if('serviceWorker' in navigator){
@@ -20,6 +24,9 @@ if('serviceWorker' in navigator){
 }
 </script>
 
+<!-- ====== 4) Rewarded Interstitial SDK (Zone 12541468) ====== -->
+<script src="https://libtl.com/sdk.js" data-zone="12541468" data-sdk="show_12541468"></script>
+
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;--g:#ffd400;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -28,7 +35,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:#fff;
   font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-#about, #ov, #endScreen, #adModal, #offline, #webglErr{touch-action:pan-y; -webkit-overflow-scrolling:touch;}
+#about,#ov,#endScreen,#adModal,#offline,#webglErr{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
   background:#0b0618;text-align:center;font-size:clamp(20px,5vw,30px);font-weight:800;padding:24px;line-height:1.8}
 @media (orientation:portrait){#rot{display:flex}}
@@ -38,175 +45,137 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 #sp b{font-size:clamp(38px,9vw,64px);display:block;line-height:1;font-style:italic}
 #tm{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));text-align:center}
 #tm b{font-size:clamp(34px,8vw,52px)}
-#tm i{display:block;width:min(240px,34vw);height:8px;background:rgba(255,255,255,.2);
-  border-radius:5px;margin:2px auto 0;overflow:hidden}
+#tm i{display:block;width:min(240px,34vw);height:8px;background:rgba(255,255,255,.2);border-radius:5px;margin:2px auto 0;overflow:hidden}
 #nb{display:block;height:100%;width:100%;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .1s linear}
 #sc{position:absolute;right:18px;top:calc(12px + env(safe-area-inset-top,0px));text-align:right}
 #sc b{font-size:clamp(26px,6vw,40px);display:block}#cb{color:var(--g);font-weight:800}
 #lp{position:absolute;left:18px;top:calc(92px + env(safe-area-inset-top,0px));color:#ffb300;font-weight:800}
-#toast{position:fixed;left:0;right:0;top:30%;text-align:center;
-  font-size:clamp(24px,6vw,38px);font-weight:800;color:var(--g);
+#toast{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(24px,6vw,38px);font-weight:800;color:var(--g);
   text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
-#fx{position:fixed;inset:0;pointer-events:none;
-  box-shadow:inset 0 0 160px 30px rgba(0,229,255,.55);opacity:0;transition:opacity .2s;z-index:3}
+#fx{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 30px rgba(0,229,255,.55);opacity:0;transition:opacity .2s;z-index:3}
 #fl{position:fixed;inset:0;pointer-events:none;background:#f22;opacity:0;z-index:3;transition:opacity .15s}
 
-#wh{position:fixed;right:3vw;bottom:3vh;width:min(34vh,300px);height:min(34vh,300px);
-  z-index:5;cursor:grab;touch-action:none;
+#autoBtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:15;
+  padding:8px 20px;border-radius:30px;border:2px solid rgba(0,229,255,.6);background:rgba(0,229,255,.15);
+  color:#00e5ff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;backdrop-filter:blur(6px);transition:all .25s;display:none}
+#autoBtn.show{display:block}
+#autoBtn.on{background:linear-gradient(90deg,#00e5ff,#ff2d95);color:#fff;border-color:#fff;box-shadow:0 0 22px rgba(0,229,255,.8)}
+
+#wh{position:fixed;right:3vw;bottom:3vh;width:min(34vh,300px);height:min(34vh,300px);z-index:5;cursor:grab;touch-action:none;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.65));will-change:transform}
 #wh svg{width:100%;height:100%;display:block}
 #pd{position:fixed;left:3vw;bottom:3vh;display:flex;align-items:flex-end;gap:2.2vw;z-index:5}
-.ped{position:relative;width:min(13vh,110px);height:min(26vh,190px);
-  border-radius:12px 12px 26px 26px;
+.ped{position:relative;width:min(13vh,110px);height:min(26vh,190px);border-radius:12px 12px 26px 26px;
   background:linear-gradient(90deg,#1c1c22,#3e3e48 45%,#1c1c22);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -8px 0 rgba(0,0,0,.5),0 14px 22px rgba(0,0,0,.65);
   transform:perspective(420px) rotateX(20deg);transform-origin:50% 100%;
   transition:transform .07s,filter .07s;display:flex;align-items:flex-end;justify-content:center;
   padding-bottom:14px;overflow:hidden;touch-action:none}
-.ped::before{content:"";position:absolute;inset:16px 18px 46px;
-  background:repeating-linear-gradient(0deg,#0b0b0e 0 5px,#3a3a44 5px 9px);border-radius:6px}
-.ped span{position:relative;font-weight:800;font-size:13px;letter-spacing:1px;
-  color:#e6e6ea;text-shadow:0 1px 2px #000;background:rgba(0,0,0,.45);
-  padding:2px 8px;border-radius:6px}
+.ped::before{content:"";position:absolute;inset:16px 18px 46px;background:repeating-linear-gradient(0deg,#0b0b0e 0 5px,#3a3a44 5px 9px);border-radius:6px}
+.ped span{position:relative;font-weight:800;font-size:13px;letter-spacing:1px;color:#e6e6ea;text-shadow:0 1px 2px #000;
+  background:rgba(0,0,0,.45);padding:2px 8px;border-radius:6px}
 .ped.gas{width:min(15vh,128px);height:min(30vh,220px)}
 .ped.on{transform:perspective(420px) rotateX(44deg) translateY(6px);filter:brightness(.78)}
 .nos{position:fixed;left:calc(3vw + min(13vh,110px) + 2.2vw + min(7.5vh,64px) - 33px);
   bottom:calc(3vh + min(30vh,220px) + 16px);width:66px;height:66px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#8cf6ff,#1464b0 70%);
-  border:3px solid #dff;color:#fff;font:900 15px system-ui,sans-serif;
-  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#8cf6ff,#1464b0 70%);border:3px solid #dff;color:#fff;
+  font:900 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;
   box-shadow:0 0 18px rgba(0,229,255,.6);z-index:5;touch-action:none;cursor:pointer}
 .nos.on{transform:scale(.92);filter:brightness(1.3)}
 
-#challengeBar{position:fixed;bottom:calc(1vh + env(safe-area-inset-bottom,0px));
-  left:50%;transform:translateX(-50%);z-index:30;
-  background:rgba(11,6,24,.85);border:1.5px solid rgba(255,212,0,.5);
-  border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;color:var(--g);
-  display:none;align-items:center;gap:6px;white-space:nowrap;
+#challengeBar{position:fixed;bottom:calc(1vh + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:30;
+  background:rgba(11,6,24,.85);border:1.5px solid rgba(255,212,0,.5);border-radius:20px;padding:5px 14px;
+  font-weight:800;font-size:12px;color:var(--g);display:none;align-items:center;gap:6px;white-space:nowrap;
   box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none}
 
-#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:10px;
-  background:rgba(11,6,24,.78);text-align:center;padding:18px;overflow:auto}
+#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:rgba(11,6,24,.78);text-align:center;padding:18px;overflow:auto}
 #ov.h{display:none}
 h1{margin:0;font-size:clamp(38px,9vw,78px);font-style:italic;letter-spacing:2px;
-  background:linear-gradient(90deg,var(--p),#ffb300,var(--c));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 18px rgba(255,45,149,.6))}
+  background:linear-gradient(90deg,var(--p),#ffb300,var(--c));-webkit-background-clip:text;background-clip:text;
+  color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,149,.6))}
 p{margin:0;opacity:.88;line-height:1.7}
 .cars{display:flex;gap:12px;justify-content:center}
 .cars button{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .cars button.s{border-color:#fff;box-shadow:0 0 14px #fff}
-.cr{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-6px}
-.crl{font-size:12px;letter-spacing:6px;opacity:.7;font-weight:700}
-.crn{font-size:clamp(20px,4vw,30px);font-weight:900;font-style:italic;letter-spacing:5px;
-  background:linear-gradient(90deg,#fff,#ffd400,#ff2d95,#00e5ff,#fff);
-  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
-  color:transparent;animation:shine 4s linear infinite}
-.cra{font-size:16px;font-weight:800;color:var(--g);text-shadow:0 0 12px rgba(255,212,0,.6);letter-spacing:2px}
-@keyframes shine{to{background-position:300% 0}}
-
-#go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;
-  color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);
-  box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer;position:relative;z-index:11}
+#go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;
+  background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);
+  cursor:pointer;position:relative;z-index:11}
 #go:active{transform:scale(.97)}
 
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.sbtn{font:inherit;font-weight:700;font-size:15px;padding:9px 20px;
-  border:1px solid rgba(255,255,255,.35);border-radius:30px;color:#fff;
-  background:rgba(255,255,255,.1);cursor:pointer}
+.sbtn{font:inherit;font-weight:700;font-size:15px;padding:9px 20px;border:1px solid rgba(255,255,255,.35);
+  border-radius:30px;color:#fff;background:rgba(255,255,255,.1);cursor:pointer}
 .sbtn:active{transform:scale(.96)}
 #cn{font-weight:800;color:var(--g);font-size:18px}
-#gar{display:none;flex-direction:column;gap:8px;width:min(420px,90vw);
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);
-  border-radius:16px;padding:12px}
+#gar{display:none;flex-direction:column;gap:8px;width:min(420px,90vw);background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px}
 .gr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
-.gr button{font:inherit;font-weight:800;padding:8px 16px;border:0;border-radius:20px;
-  background:var(--g);color:#111;cursor:pointer}
+.gr button{font:inherit;font-weight:800;padding:8px 16px;border:0;border-radius:20px;background:var(--g);color:#111;cursor:pointer}
 .gr button:disabled{opacity:.4;cursor:default}
 
-#giftBtn{position:relative;font:inherit;font-weight:800;font-size:16px;
-  padding:12px 26px;border:0;border-radius:30px;
+#giftBtn{position:relative;font:inherit;font-weight:800;font-size:16px;padding:12px 26px;border:0;border-radius:30px;
   background:linear-gradient(90deg,#ffd400,#ff9d00);color:#111;cursor:pointer;
   box-shadow:0 0 20px rgba(255,212,0,.55);animation:pulseGift 2s infinite}
 #giftBtn:disabled{animation:none;opacity:.6;cursor:default;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
 @keyframes pulseGift{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-#giftBtn .badge{position:absolute;top:-4px;right:-4px;
-  background:#f22;color:#fff;font-size:12px;padding:2px 7px;border-radius:10px;
-  font-weight:900;box-shadow:0 0 10px rgba(255,0,0,.7)}
+#giftBtn .badge{position:absolute;top:-4px;right:-4px;background:#f22;color:#fff;font-size:12px;padding:2px 7px;
+  border-radius:10px;font-weight:900;box-shadow:0 0 10px rgba(255,0,0,.7)}
 
-#about{position:fixed;inset:0;z-index:60;background:rgba(6,3,14,.97);
-  display:none;flex-direction:column;align-items:center;justify-content:flex-start;
-  padding:24px 18px;overflow:auto;text-align:center}
+#about{position:fixed;inset:0;z-index:60;background:rgba(6,3,14,.97);display:none;flex-direction:column;
+  align-items:center;justify-content:flex-start;padding:24px 18px;overflow:auto;text-align:center}
 #about.show{display:flex}
-#about h2{margin:0 0 6px;font-size:clamp(24px,5vw,36px);
-  background:linear-gradient(90deg,var(--p),var(--c));
+#about h2{margin:0 0 6px;font-size:clamp(24px,5vw,36px);background:linear-gradient(90deg,var(--p),var(--c));
   -webkit-background-clip:text;background-clip:text;color:transparent}
-#about .card{width:min(560px,94vw);background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;
-  margin-top:10px;text-align:right;line-height:1.9;font-size:15px}
+#about .card{width:min(560px,94vw);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);
+  border-radius:18px;padding:16px;margin-top:10px;text-align:right;line-height:1.9;font-size:15px}
 #about .card h4{margin:0 0 6px;color:var(--g);font-size:16px}
 #about .card ul{margin:0;padding-inline-start:18px}
 #about .card li{margin-bottom:6px}
 #about .credit{color:var(--p);font-weight:800}
-#aboutClose{margin-top:16px;font:inherit;font-weight:800;font-size:16px;
-  padding:10px 30px;border:0;border-radius:30px;
+#aboutClose{margin-top:16px;font:inherit;font-weight:800;font-size:16px;padding:10px 30px;border:0;border-radius:30px;
   background:linear-gradient(90deg,var(--c),var(--p));color:#fff;cursor:pointer}
 
-#adModal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;padding:22px;text-align:center}
+#adModal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center}
 #adModal.show{display:flex}
 #adModal h3{margin:0;font-size:22px;color:var(--g)}
 #adModal p{margin:0;font-size:15px;opacity:.9;max-width:360px}
 #adCount{font-size:52px;font-weight:900;color:var(--c);line-height:1}
-#adOpenBtn{font:inherit;font-weight:800;font-size:16px;padding:12px 30px;
-  border:0;border-radius:30px;background:linear-gradient(90deg,var(--c),var(--p));
-  color:#fff;cursor:pointer}
+#adOpenBtn{font:inherit;font-weight:800;font-size:16px;padding:12px 30px;border:0;border-radius:30px;
+  background:linear-gradient(90deg,var(--c),var(--p));color:#fff;cursor:pointer}
 #adOpenBtn:disabled{opacity:.45;cursor:not-allowed}
-#adSkipBtn{font:inherit;font-weight:700;font-size:14px;padding:8px 22px;
-  border:1px solid rgba(255,255,255,.3);border-radius:30px;
-  background:transparent;color:#fff;cursor:pointer}
+#adSkipBtn{font:inherit;font-weight:700;font-size:14px;padding:8px 22px;border:1px solid rgba(255,255,255,.3);
+  border-radius:30px;background:transparent;color:#fff;cursor:pointer}
 
-#offline{position:fixed;inset:0;z-index:120;background:#0b0618;
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  gap:16px;padding:30px;text-align:center}
+#offline{position:fixed;inset:0;z-index:120;background:#0b0618;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center}
 #offline.show{display:flex}
 #offline h2{color:var(--p);margin:0;font-size:24px}
-#offline button{font:inherit;font-weight:800;font-size:17px;padding:12px 34px;
-  border:0;border-radius:30px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);cursor:pointer}
+#offline button{font:inherit;font-weight:800;font-size:17px;padding:12px 34px;border:0;border-radius:30px;
+  color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);cursor:pointer}
 
-#endScreen{position:fixed;inset:0;z-index:40;background:rgba(6,3,14,.94);
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  gap:12px;padding:20px;text-align:center;overflow:auto}
+#endScreen{position:fixed;inset:0;z-index:40;background:rgba(6,3,14,.94);display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
 #endScreen.show{display:flex}
 #endScreen h2{margin:0;font-size:clamp(26px,6vw,40px);color:var(--g)}
 #endStats{font-size:17px;line-height:1.8;opacity:.95}
 #endRewards{display:flex;flex-direction:column;gap:10px;width:min(400px,92vw);margin-top:6px}
-.rewardBtn{font:inherit;font-weight:800;font-size:16px;padding:12px 20px;
-  border:0;border-radius:30px;cursor:pointer;
+.rewardBtn{font:inherit;font-weight:800;font-size:16px;padding:12px 20px;border:0;border-radius:30px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px}
-.rewardBtn.primary{background:linear-gradient(90deg,#ffd400,#ff9d00);color:#111;
-  box-shadow:0 0 18px rgba(255,212,0,.5)}
-.rewardBtn.secondary{background:linear-gradient(90deg,var(--c),#0077cc);color:#fff;
-  box-shadow:0 0 18px rgba(0,229,255,.5)}
-.rewardBtn.plain{background:rgba(255,255,255,.12);color:#fff;
-  border:1px solid rgba(255,255,255,.3)}
+.rewardBtn.primary{background:linear-gradient(90deg,#ffd400,#ff9d00);color:#111;box-shadow:0 0 18px rgba(255,212,0,.5)}
+.rewardBtn.secondary{background:linear-gradient(90deg,var(--c),#0077cc);color:#fff;box-shadow:0 0 18px rgba(0,229,255,.5)}
+.rewardBtn.plain{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
 .rewardBtn:disabled{opacity:.4;cursor:default}
 .rewardBtn .tag{background:rgba(0,0,0,.35);padding:2px 8px;border-radius:10px;font-size:12px}
 
-#webglErr{position:fixed;inset:0;z-index:200;background:#0b0618;
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;padding:30px;text-align:center}
+#webglErr{position:fixed;inset:0;z-index:200;background:#0b0618;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}
 #webglErr.show{display:flex}
 #webglErr h2{color:var(--p);margin:0}
-#errBanner{position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;
-  padding:6px 10px;font:12px monospace;z-index:9999;direction:ltr;text-align:left;
-  display:none;word-break:break-word}
 </style>
 </head>
 <body>
-<div id="errBanner"></div>
 <div id="rot">حوّل التابلت للوضع الأفقي عشان تلعب 🔄</div>
 <div id="offline">
   <h2>📡 لا يوجد اتصال بالإنترنت</h2>
@@ -216,7 +185,6 @@ p{margin:0;opacity:.88;line-height:1.7}
 <div id="webglErr">
   <h2>⚠️ تعذّر تشغيل الرسومات</h2>
   <p id="webglErrMsg">جهازك أو متصفحك لا يدعم WebGL.<br>جرّب متصفح Chrome أو حدّث المتصفح.</p>
-  <button onclick="location.reload()" style="padding:10px 24px;border:0;border-radius:20px;background:#ff2d95;color:#fff;font-weight:800;cursor:pointer">🔄 إعادة المحاولة</button>
 </div>
 <div id="fx"></div><div id="fl"></div>
 <div id="hud">
@@ -227,6 +195,8 @@ p{margin:0;opacity:.88;line-height:1.7}
 </div>
 <div id="toast"></div>
 <div id="challengeBar">🏆 <span id="challengeTxt">ابدأ التحديات!</span></div>
+
+<button id="autoBtn">🤖 قيادة ذاتية</button>
 
 <div id="wh" title="اسحب الدركسيون">
 <svg viewBox="0 0 200 200">
@@ -247,11 +217,6 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <div id="ov">
   <h1>TURBO RUSH</h1>
-  <div class="cr">
-    <span class="crl">CREATED BY</span>
-    <span class="crn">YOUSSEF TAHA</span>
-    <span class="cra">يوسف طه</span>
-  </div>
   <p id="msg">سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!</p>
   <div id="cn">🪙 0</div>
   <div class="cars" id="cs"></div>
@@ -272,11 +237,11 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <div id="about">
   <h2>📖 عن اللعبة</h2>
-  <div class="card"><h4>🎯 الهدف</h4><ul><li>اقطع أكبر عدد من اللفات قبل انتهاء الوقت.</li><li>تفادى الاصطدام بالسيارات الأخرى على الطريق.</li><li>اجمع النقاط عن طريق التخطي والسرعة.</li></ul></div>
-  <div class="card"><h4>🎮 التحكم</h4><ul><li><b>الموبايل:</b> اسحب عجلة القيادة يميناً/يساراً، واضغط البنزين والفرامل.</li><li><b>الكيبورد:</b> الأسهم أو A/D للتوجيه، W بنزين، S فرامل، Shift نيترو.</li></ul></div>
-  <div class="card"><h4>💎 العملات والترقيات</h4><ul><li>اربح العملات من كل سباق حسب نتيجتك.</li><li>استخدمها في الجراج لتطوير السرعة أو النيترو أو الوقت.</li></ul></div>
-  <div class="card"><h4>🎁 المكافآت الاختيارية</h4><ul><li>صندوق يومي مجاني.</li><li>مضاعفة عملات السباق.</li><li>+20 ثانية إضافية.</li><li>درع يحميك من تصادم واحد.</li><li>كل هذه المكافآت <b>اختيارية 100%</b>.</li></ul></div>
-  <div class="card"><h4>🛡️ السياسة الإعلانية</h4><ul><li>لا توجد إعلانات أثناء اللعب.</li><li>الإعلانات الاختيارية مكافئة لك وللمطوّر.</li></ul></div>
+  <div class="card"><h4>🎯 الهدف</h4><ul><li>اقطع أكبر عدد من اللفات قبل انتهاء الوقت.</li><li>تفادى الاصطدام بالسيارات الأخرى.</li><li>اجمع النقاط عن طريق التخطي والسرعة.</li></ul></div>
+  <div class="card"><h4>🎮 التحكم</h4><ul><li><b>الموبايل:</b> اسحب عجلة القيادة يميناً/يساراً، واضغط البنزين والفرامل.</li><li><b>الكيبورد:</b> الأسهم أو A/D للتوجيه، W بنزين، S فرامل، Shift نيترو.</li><li><b>🤖 القيادة الذاتية:</b> زر فوق يخلي العربية تسوق لوحدها وتتفادى العربيات.</li></ul></div>
+  <div class="card"><h4>💎 العملات والترقيات</h4><ul><li>اربح العملات من كل سباق.</li><li>استخدمها في الجراج لتطوير السرعة أو النيترو أو الوقت.</li></ul></div>
+  <div class="card"><h4>🎁 المكافآت الاختيارية</h4><ul><li>صندوق يومي مجاني.</li><li>مضاعفة عملات السباق.</li><li>+20 ثانية إضافية.</li><li>درع يحميك من تصادم واحد.</li></ul></div>
+  <div class="card"><h4>🛡️ الإعلانات</h4><ul><li>لا توجد إعلانات أثناء اللعب.</li><li>كل الإعلانات اختيارية ومكافئة.</li><li>Vignette يظهر كل 45 ثانية تلقائيًا.</li></ul></div>
   <p style="margin-top:12px;font-size:13px">صنع بواسطة <span class="credit">يوسف طه / Youssef Taha</span></p>
   <button id="aboutClose">رجوع للقائمة</button>
 </div>
@@ -299,13 +264,6 @@ if (typeof THREE === 'undefined') {
 if (typeof THREE === 'undefined') {
   document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
 }
-</script>
-
-<script>
-window.addEventListener('error', function(e){
-  var b = document.getElementById('errBanner');
-  if (b) { b.style.display = 'block'; b.textContent = 'ERR: ' + (e.message||'') + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||''); }
-});
 </script>
 
 <script>
@@ -332,7 +290,7 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const adiff = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
 /* 2) التخزين + العملات */
-let G = { coins:0, up:{spd:0,nit:0,time:0}, gift:'', done:{}, totalUpgrades:0, giftUsed:false, lastAdShown:0, racesPlayed:0, totalAdsWatched:0, shield:0 };
+let G = { coins:0, up:{spd:0,nit:0,time:0}, gift:'', done:{}, totalUpgrades:0, giftUsed:false, racesPlayed:0, totalAdsWatched:0, shield:0, autoMode:false };
 try{
   const x = JSON.parse(localStorage.getItem('tr3_g'));
   if(x && x.up){ G = {...G, ...x}; G.done = G.done || {}; }
@@ -342,61 +300,65 @@ const saveG = () => { try{ localStorage.setItem('tr3_g', JSON.stringify(G)); }ca
 const UPS = [['spd','⚡ سرعة قصوى'],['nit','🔵 نيترو أقوى'],['time','⏱ وقت إضافي']];
 const upCost = k => Math.round(150 * Math.pow(1.7, G.up[k]));
 
-/* 3) مدير الإعلانات (الآن مع الإعلانات الحقيقية) */
-const DIRECT_LINK = "https://uplcm.com/4/12541447";
+/* 3) مدير الإعلانات — Vignette تلقائي + Rewarded SDK + بدون Popunder */
 const AdManager = {
   INTERSTITIAL_EVERY_RACES: 3,
   INTERSTITIAL_COOLDOWN: 90_000,
   REWARDED_COOLDOWN: 10_000,
-  POPUNDER_COOLDOWN: 20 * 60_000,
-  POPUNDER_MIN_RACES: 5,
-  lastRewarded: 0, lastInterstitial: 0, lastPopunder: 0,
+  AUTO_VIGNETTE_INTERVAL: 45_000,
+  lastRewarded: 0, lastInterstitial: 0, lastVignette: 0,
+
   canRewarded(){ return (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN); },
   canInterstitial(){
     if(G.racesPlayed < this.INTERSTITIAL_EVERY_RACES) return false;
     if(G.racesPlayed % this.INTERSTITIAL_EVERY_RACES !== 0) return false;
     return (Date.now() - this.lastInterstitial > this.INTERSTITIAL_COOLDOWN);
   },
-  canPopunder(){
-    if(G.racesPlayed < this.POPUNDER_MIN_RACES) return false;
-    if(Math.random() > 0.5) return false;
-    return (Date.now() - this.lastPopunder > this.POPUNDER_COOLDOWN);
+  canAutoVignette(){ return (Date.now() - this.lastVignette > this.AUTO_VIGNETTE_INTERVAL); },
+
+  autoVignette(){
+    if(!this.canAutoVignette()) return;
+    this.lastVignette = Date.now();
+    G.totalAdsWatched++; saveG();
+    try{ if(window.Vignette && Vignette.show) Vignette.show(); }catch(e){}
   },
+
   showRewarded(rewardName, onReward, onFail){
     this.lastRewarded = Date.now();
     G.totalAdsWatched++; saveG();
-    this._waitModal(rewardName, onReward, onFail);
+    if(typeof window.show_12541468 === 'function'){
+      try{
+        window.show_12541468().then(()=> onReward && onReward())
+          .catch(()=> this._fallbackModal(rewardName, onReward, onFail));
+        return;
+      }catch(e){}
+    }
+    this._fallbackModal(rewardName, onReward, onFail);
   },
-  _waitModal(rewardName, onReward, onFail){
+
+  _fallbackModal(rewardName, onReward, onFail){
     const modal = $('adModal'), cntEl = $('adCount'), openBtn = $('adOpenBtn'), skipBtn = $('adSkipBtn');
     if(!modal){ onReward && onReward(); return; }
     $('adTitle').textContent = '🎁 مكافأة: ' + rewardName;
-    $('adDesc').textContent = 'اضغط الزر وانتظر 5 ثوانٍ لاستلام "' + rewardName + '".';
-    cntEl.textContent = '5';
-    openBtn.disabled = false;
-    openBtn.textContent = '📺 افتح الإعلان';
+    $('adDesc').textContent = 'اضغط الزر وانتظر 5 ثوانٍ.';
+    cntEl.textContent = '5'; openBtn.disabled = false; openBtn.textContent = '📺 افتح الإعلان';
     modal.classList.add('show');
     let started = false, timer = null, count = 5;
     skipBtn.onclick = ()=>{ if(timer) clearInterval(timer); modal.classList.remove('show'); onFail && onFail(); };
     openBtn.onclick = ()=>{
       if(started) return; started = true; openBtn.disabled = true; openBtn.textContent = '⏳ انتظر...';
-      try{ window.open(DIRECT_LINK, '_blank', 'noopener'); }catch(e){}
       timer = setInterval(()=>{
         count--; cntEl.textContent = count;
         if(count <= 0){ clearInterval(timer); modal.classList.remove('show'); onReward && onReward(); }
       }, 1000);
     };
   },
+
   showInterstitial(onComplete){
     this.lastInterstitial = Date.now();
     G.totalAdsWatched++; saveG();
     try{ if(window.Vignette && Vignette.show) Vignette.show(); }catch(e){}
     onComplete && onComplete();
-  },
-  showPopunder(){
-    this.lastPopunder = Date.now();
-    G.totalAdsWatched++; saveG();
-    try{ window.open(DIRECT_LINK, '_blank', 'noopener'); }catch(e){}
   }
 };
 
@@ -405,6 +367,8 @@ let passTotal=0, crashes=0, nitroUses=0;
 let lap=1, combo=0, score=0, tl=60, nitro=100, shake=0, inv=0, tm=0, hc=0, toastT=0, Nn=0;
 let lastEarn=0, lastScore=0, lastLap=1, st='menu';
 let best = 0; try{ best = parseInt(localStorage.getItem('tr3_best')) || 0; }catch(e){}
+let autoPilot = false;
+
 const CHALLENGES = [
   {id:'lap3',     txt:'3 لفات',              reward:'+100 🪙',       check:()=>lap>=3},
   {id:'lap6',     txt:'6 لفات متتالية',       reward:'+200 🪙 + درع', check:()=>lap>=6},
@@ -439,24 +403,20 @@ function updateChallengeBar(c){
   bar.style.display = 'flex'; txt.textContent = c.txt + ' → ' + c.reward;
 }
 
-/* 5) Three.js (كما هو) */
+/* 5) Three.js */
 let R, scene, cam;
 try{ R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}); }
 catch(e){ $('webglErr').classList.add('show'); throw e; }
 R.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
 R.setSize(innerWidth, innerHeight);
-R.shadowMap.enabled = true;
-R.shadowMap.type = THREE.PCFSoftShadowMap;
-R.toneMapping = THREE.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.1;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
 document.body.prepend(R.domElement);
-
 scene = new THREE.Scene();
 cam = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 4500);
 function onResize(){ R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', onResize);
 addEventListener('orientationchange', ()=> setTimeout(onResize, 200));
-document.addEventListener('fullscreenchange', ()=> setTimeout(onResize, 100));
 
 function ctex(w,h,fn){
   const c = document.createElement('canvas'); c.width=w; c.height=h;
@@ -506,7 +466,7 @@ bn.forEach((b,k)=> bw.setColorAt(k, col.set((b[0]/2)%2 ? 0xe8212c : 0xf2f2f2)));
 for(let i=0;i<28;i++){ const a = i/28*6.283 + Math.random()*.1; const r = 2100 + Math.random()*350; const m = new THREE.Mesh(new THREE.ConeGeometry(240+Math.random()*120, 260+Math.random()*320, 7), new THREE.MeshStandardMaterial({color:0x2c2350, flatShading:true, roughness:1})); m.position.set(Math.cos(a)*r, 100, Math.sin(a)*r); scene.add(m); }
 { const em = new THREE.MeshStandardMaterial({color:0x222222, emissive:0xff2d95, emissiveIntensity:1.2}); for(const sd of [-1,1]){ const m = new THREE.Mesh(new THREE.BoxGeometry(.8,8,.8), em); m.position.set(P[0].x+Rt[0].x*sd*(hw+3), 4, P[0].z+Rt[0].z*sd*(hw+3)); scene.add(m); } const b = new THREE.Mesh(new THREE.BoxGeometry((hw+3)*2, 1, .9), em); b.position.set(P[0].x, 8, P[0].z); b.rotation.y = Math.atan2(T[0].x, T[0].z); scene.add(b); }
 
-/* 6) السيارة (كما هو) */
+/* 6) السيارة */
 const gm = new THREE.MeshPhysicalMaterial({color:0x04070d, metalness:.9, roughness:.04, clearcoat:1});
 const dm = new THREE.MeshStandardMaterial({color:0x101010, metalness:.5, roughness:.4});
 const wg = new THREE.CylinderGeometry(.34,.34,.28,24).rotateZ(Math.PI/2);
@@ -546,7 +506,7 @@ const me = {g: mk(PAL[0], true), pos: V(0,0,0), h: 0, speed: 0, idx: 0, steer: 0
 const AC = [0xe8e8f0, 0x2d6bff, 0xe63946, 0x2bd47d, 0x9b5cff, 0x222831, 0xff7a00]; const ai = [];
 for(let i=0;i<26;i++){ ai.push({ g: mk(AC[i%AC.length]), u: 0, lane: [-9.5, 0, 9.5][i%3], sp: 22 + Math.random()*20, rel: 0, pos: V(0,0,0) }); }
 
-/* 7) الإدخال (كما هو) */
+/* 7) الإدخال */
 const K = {}; const km = {ArrowLeft:'L', a:'L', A:'L', ArrowRight:'R', d:'R', D:'R', ArrowUp:'G', w:'G', W:'G', ArrowDown:'B', s:'B', S:'B', ' ':'N', Shift:'N'};
 addEventListener('keydown', e=>{ if(km[e.key]){ K[km[e.key]]=1; e.preventDefault(); } });
 addEventListener('keyup', e=>{ if(km[e.key]) K[km[e.key]]=0; });
@@ -564,35 +524,46 @@ function boom(){ if(!au) return; const t = au.currentTime; const o = au.createOs
 /* 9) حالة اللعبة + الواجهة */
 const ov = $('ov'), msg = $('msg'), go = $('go');
 const endScreen = $('endScreen'), endStats = $('endStats'), endRewards = $('endRewards');
+const autoBtn = $('autoBtn');
+
 function toast(t, d){ const e = $('toast'); if(!e) return; e.textContent = t; e.style.opacity = 1; toastT = d; }
 function place(){ me.idx = 0; me.pos.set(P[0].x, 0, P[0].z); me.h = Math.atan2(T[0].x, T[0].z); hc = me.h; me.speed = 0; me.steer = 0; me.shield = G.shield || 0; wAng = 0; ai.forEach((a,i)=>{ a.u = 90 + i*(S-200)/ai.length; a.rel = 1; }); passTotal = 0; crashes = 0; nitroUses = 0; }
 function renderGar(){ const cn = $('cn'); if(cn) cn.textContent = '🪙 ' + G.coins; const el = $('gar'); if(!el) return; el.innerHTML = ''; UPS.forEach(([k,n])=>{ const l = G.up[k], full = l >= 5; const r = document.createElement('div'); r.className = 'gr'; const t = document.createElement('span'); t.textContent = n + ' • مستوى ' + l + '/5'; const b = document.createElement('button'); b.textContent = full ? 'أقصى مستوى' : upCost(k) + ' 🪙'; b.disabled = full || G.coins < upCost(k); b.onclick = ()=>{ if(full || G.coins < upCost(k)) return; G.coins -= upCost(k); G.up[k]++; G.totalUpgrades++; saveG(); renderGar(); toast('تم التطوير! ✅', 1.2); }; r.append(t, b); el.appendChild(r); }); }
 $('garBtn').onclick = ()=>{ const g = $('gar'); if(!g) return; g.style.display = g.style.display === 'flex' ? 'none' : 'flex'; renderGar(); };
 
-/* 10) صندوق المكافآت اليومي */
+/* 10) صندوق المكافآت */
 const giftBtn = $('giftBtn'), giftBadge = $('giftBadge');
 function updateGiftBtn(){ if(!giftBtn) return; if(G.giftUsed){ giftBtn.disabled = true; giftBtn.textContent = '✅ تم فتح صندوق اليوم'; if(giftBadge) giftBadge.style.display = 'none'; } else { giftBtn.disabled = false; giftBtn.innerHTML = '🎁 صندوق المكافآت اليومي <span class="badge" id="giftBadge">جديد</span>'; } }
 updateGiftBtn();
 if(giftBtn){ giftBtn.onclick = ()=>{ if(G.giftUsed) return; const baseReward = 50 + Math.floor(Math.random()*150); AdManager.showRewarded('مضاعفة صندوق اليوم (×3)', ()=>{ G.coins += baseReward * 3; G.giftUsed = true; saveG(); renderGar(); updateGiftBtn(); toast('💎 +' + (baseReward*3) + ' عملة!', 2.5); }, ()=>{ G.coins += baseReward; G.giftUsed = true; saveG(); renderGar(); updateGiftBtn(); toast('🎁 +' + baseReward + ' عملة (بدون مضاعفة)', 2); }); }; }
 
-/* 11) بدء / إنهاء السباق */
+/* 11) زر القيادة الذاتية */
+autoBtn.onclick = ()=>{
+  autoPilot = !autoPilot;
+  autoBtn.classList.toggle('on', autoPilot);
+  autoBtn.textContent = autoPilot ? '🤖 القيادة الذاتية: تشغيل' : '🤖 قيادة ذاتية';
+  toast(autoPilot ? 'العربية هتسوق لوحدها!' : 'رجعت تتحكم بنفسك', 1.5);
+};
+
+/* 12) بدء / إنهاء السباق */
 go.onclick = ()=>{
   if(!onlineNow){ showOffline(true); return; }
   const g = $('gar'); if(g) g.style.display = 'none';
   try{ if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen().catch(()=>{}); } }catch(e){}
   try{ if(screen.orientation && screen.orientation.lock){ screen.orientation.lock('landscape').catch(()=>{}); } }catch(e){}
   snd(); place(); score = 0; tl = 60 + 5*G.up.time; nitro = 100; combo = 0; lap = 1; inv = 0; st = 'play';
-  ov.className = 'h'; endScreen.classList.remove('show'); $('hud').style.display = 'block'; updateChallengeBar(CHALLENGES.find(c => !G.done[c.id]));
-  // إعلان Vignette كل 3 جولات
+  ov.className = 'h'; endScreen.classList.remove('show'); $('hud').style.display = 'block';
+  autoBtn.classList.add('show');
+  updateChallengeBar(CHALLENGES.find(c => !G.done[c.id]));
   if(G.racesPlayed > 0 && G.racesPlayed % 3 === 0 && AdManager.canInterstitial()){ AdManager.showInterstitial(); }
 };
 
 function over(){
   st = 'over'; G.racesPlayed++; saveG(); if(au && gn) gn.gain.value = 0;
+  autoBtn.classList.remove('show');
   const baseEarn = Math.floor(score/8) + lap*5; lastEarn = baseEarn; lastScore = score|0; lastLap = lap;
   if(score > best){ best = score|0; try{ localStorage.setItem('tr3_best', best); }catch(e){} }
   G.coins += baseEarn; saveG(); renderGar();
-  // إعلان Vignette عند نهاية الجولة (كثيراً)
   if(AdManager.canInterstitial()){ AdManager.showInterstitial(()=> showEndScreen()); } else { showEndScreen(); }
 }
 
@@ -612,27 +583,61 @@ function showEndScreen(){
   }
   if(endRewards && AdManager.canRewarded()){
     const btn = document.createElement('button'); btn.className = 'rewardBtn secondary'; btn.innerHTML = `⏱ كمّل +20 ثانية <span class="tag">إعلان قصير</span>`;
-    btn.onclick = ()=>{ btn.disabled = true; AdManager.showRewarded('+20 ثانية', ()=>{ tl += 20; st = 'play'; $('hud').style.display = 'block'; endScreen.classList.remove('show'); updateChallengeBar(CHALLENGES.find(c => !G.done[c.id])); toast('⏱ +20 ثانية!', 1.5); }, ()=>{ btn.disabled = false; }); };
+    btn.onclick = ()=>{ btn.disabled = true; AdManager.showRewarded('+20 ثانية', ()=>{ tl += 20; st = 'play'; $('hud').style.display = 'block'; endScreen.classList.remove('show'); autoBtn.classList.add('show'); updateChallengeBar(CHALLENGES.find(c => !G.done[c.id])); toast('⏱ +20 ثانية!', 1.5); }, ()=>{ btn.disabled = false; }); };
     endRewards.appendChild(btn);
   }
   if(endRewards){
     const btnReplay = document.createElement('button'); btnReplay.className = 'rewardBtn plain'; btnReplay.innerHTML = '🔄 العب مرة أخرى';
     btnReplay.onclick = ()=>{ endScreen.classList.remove('show'); go.click(); }; endRewards.appendChild(btnReplay);
     const btnHome = document.createElement('button'); btnHome.className = 'rewardBtn plain'; btnHome.innerHTML = '🏠 القائمة الرئيسية';
-    btnHome.onclick = ()=>{ endScreen.classList.remove('show'); st = 'menu'; ov.className = ''; $('hud').style.display = 'none'; go.textContent = 'ابدأ السباق'; if(msg) msg.innerHTML = `سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!<br><small>🪙 ${G.coins} عملة • 🏆 أفضل نتيجة: ${best}</small>`; };
+    btnHome.onclick = ()=>{ endScreen.classList.remove('show'); st = 'menu'; ov.className = ''; $('hud').style.display = 'none'; autoBtn.classList.remove('show'); go.textContent = 'ابدأ السباق'; if(msg) msg.innerHTML = `سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!<br><small>🪙 ${G.coins} عملة • 🏆 أفضل نتيجة: ${best}</small>`; };
     endRewards.appendChild(btnHome);
   }
   endScreen.classList.add('show');
 }
 
-/* 12) حلقة اللعب (كما هي) */
+/* 13) منطق القيادة الذاتية */
+function autoPilotLogic(dt){
+  const lookAhead = 18;
+  const idxAhead = (me.idx + Math.floor(lookAhead / dl)) % S;
+  const targetP = P[idxAhead];
+  const targetAng = Math.atan2(targetP.x - me.pos.x, targetP.z - me.pos.z);
+  let diff = adiff(targetAng, me.h);
+  K.G = 1; K.B = 0;
+  let danger = null;
+  for(const a of ai){
+    const dx = a.pos.x - me.pos.x, dz = a.pos.z - me.pos.z;
+    const fx = Math.sin(me.h), fz = Math.cos(me.h);
+    const fw = dx*fx + dz*fz;
+    const lt = dx*-fz + dz*fx;
+    if(fw > 0 && fw < 18 && Math.abs(lt) < 2.4){ danger = {a, fw, lt}; break; }
+  }
+  if(danger){
+    const avoidDir = danger.lt > 0 ? -1 : 1;
+    diff += avoidDir * 0.45;
+    if(danger.fw < 8){ K.B = 1; K.G = 0; }
+  }
+  const r = Rt[me.idx];
+  const lat = (me.pos.x - P[me.idx].x)*r.x + (me.pos.z - P[me.idx].z)*r.z;
+  if(Math.abs(lat) > hw - 4){ diff += Math.sign(lat) * -0.35; }
+  if(Math.abs(diff) > 0.4){ K.G = 0; if(me.speed > 55) K.G = 0; else K.G = 1; }
+  const steer = Math.max(-1, Math.min(1, -diff * 2.5));
+  wAng = Math.max(-450, Math.min(450, steer * 400));
+}
+
+/* 14) حلقة اللعب */
 function step(dt){
   tm += dt; const play = st === 'play'; const sp = me.speed / 92;
-  if(!drag) wAng += (0 - wAng) * Math.min(1, dt*(2 + 3*Math.min(1, me.speed/60)));
+  if(!autoPilot){ if(!drag) wAng += (0 - wAng) * Math.min(1, dt*(2 + 3*Math.min(1, me.speed/60))); }
+  else { if(play) autoPilotLogic(dt); }
   wh.style.transform = `rotate(${wAng}deg)`;
   const wr = Math.max(-1, Math.min(1, wAng/400)); const wS = Math.sign(wr) * Math.pow(Math.abs(wr), 1.5);
+
   if(play){
-    const G_ = K.G, B = K.B, N = K.N && nitro>0 && G_; Nn = N ? 1 : 0;
+    // Vignette تلقائي كل 45 ثانية
+    if(AdManager.canAutoVignette()) AdManager.autoVignette();
+
+    const G_ = K.G, B = K.B, N = K.N && nitro>0 && G_ && !autoPilot; Nn = N ? 1 : 0;
     const SM = 1 + .05*G.up.spd; const mx = (N ? 135 : 92) * SM; let acc;
     if(B) acc = -55; else if(G_) acc = (N ? 48 : 30) * (1 - Math.pow(me.speed/mx, 1.6)); else acc = -18;
     me.speed = Math.max(0, me.speed + acc*dt);
@@ -698,7 +703,7 @@ function step(dt){
   if(au && gn){ gn.gain.value = play ? .05 : .02; osc.frequency.value = 45 + Math.min(sp,1.5)*190 + (Nn ? 30 : 0); }
 }
 
-/* 13) عن اللعبة + بدء التشغيل */
+/* 15) عن اللعبة + بدء التشغيل */
 const aboutEl = $('about');
 const aboutBtn = $('aboutBtn'); if(aboutBtn) aboutBtn.onclick = ()=> aboutEl.classList.add('show');
 const aboutClose = $('aboutClose'); if(aboutClose) aboutClose.onclick = ()=> aboutEl.classList.remove('show');
