@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
-<!-- مفيش أي سكريبت إعلانات تلقائي هنا عشان اللعبة متقفش -->
+
+<!-- تسجيل Service Worker (محتاجه إعلانات Push) -->
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('/sw.js').catch(function(err){
+      console.log('SW err:', err);
+    });
+  });
+}
+</script>
+
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -24,6 +35,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 #wh{position:fixed;right:3vw;bottom:3vh;width:min(34vh,300px);height:min(34vh,300px);z-index:5;cursor:grab;touch-action:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.65));will-change:transform}
 #wh svg{width:100%;height:100%;display:block}
+
 #pd{position:fixed;left:3vw;bottom:3vh;display:flex;align-items:flex-end;gap:2.2vw;z-index:5}
 .ped{position:relative;width:min(13vh,110px);height:min(26vh,190px);border-radius:12px 12px 26px 26px;background:linear-gradient(90deg,#1c1c22,#3e3e48 45%,#1c1c22);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -8px 0 rgba(0,0,0,.5),0 14px 22px rgba(0,0,0,.65);transform:perspective(420px) rotateX(20deg);transform-origin:50% 100%;transition:transform .07s,filter .07s;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;overflow:hidden;touch-action:none}
 .ped::before{content:"";position:absolute;inset:16px 18px 46px;background:repeating-linear-gradient(0deg,#0b0b0e 0 5px,#3a3a44 5px 9px);border-radius:6px}
@@ -33,7 +45,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nos{position:fixed;left:calc(3vw + min(13vh,110px) + 2.2vw + min(7.5vh,64px) - 33px);bottom:calc(3vh + min(30vh,220px) + 16px);width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8cf6ff,#1464b0 70%);border:3px solid #dff;color:#fff;font:900 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(0,229,255,.6);z-index:5;touch-action:none;cursor:pointer}
 .nos.on{transform:scale(.92);filter:brightness(1.3)}
 
-#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(11,6,24,.5);text-align:center;padding:20px}
+#ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(11,6,24,.5);text-align:center;padding:20px;overflow:auto}
 #ov.h{display:none}
 h1{margin:0;font-size:clamp(40px,10vw,84px);font-style:italic;letter-spacing:2px;background:linear-gradient(90deg,var(--p),#ffb300,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,149,.6))}
 p{margin:0;opacity:.88;line-height:1.7}
@@ -45,56 +57,14 @@ p{margin:0;opacity:.88;line-height:1.7}
 @keyframes shine{to{background-position:300% 0}}
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
 #ad2{font:inherit;font-weight:800;font-size:18px;padding:12px 34px;border:0;border-radius:40px;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 22px rgba(255,212,0,.55);cursor:pointer;display:none}
-
-/* ===== الإعلان الصغير الثابت فوق (مدمج) ===== */
-#topAd{
-  position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;
-  z-index:30;display:flex;align-items:center;gap:6px;
-  padding:4px 10px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(255,212,0,.95),rgba(255,157,0,.95));
-  color:#111;font-weight:900;font-size:12px;letter-spacing:.5px;
-  cursor:pointer;text-decoration:none;
-  box-shadow:0 2px 10px rgba(255,152,0,.55),inset 0 1px 0 rgba(255,255,255,.5);
-  border:1.5px solid #fff8c4;
-  animation:pulseAd 2.6s ease-in-out infinite;
-  opacity:.9;
-}
-#topAd:hover{opacity:1;transform:scale(1.05)}
-#topAd .spark{font-size:14px}
-@keyframes pulseAd{
-  0%,100%{box-shadow:0 2px 10px rgba(255,152,0,.55),inset 0 1px 0 rgba(255,255,255,.5)}
-  50%{box-shadow:0 2px 18px rgba(255,212,0,.95),inset 0 1px 0 rgba(255,255,255,.5)}
-}
-
-/* ===== إعلان Toast ذهبي ===== */
-#adToast{
-  position:fixed;left:50%;bottom:24%;transform:translateX(-50%) translateY(20px);
-  z-index:40;padding:10px 24px;border-radius:40px;
-  background:linear-gradient(90deg,#ffd400,#ff6a00);
-  color:#111;font-weight:900;font-size:16px;
-  box-shadow:0 0 25px rgba(255,212,0,.9),0 6px 18px rgba(0,0,0,.5);
-  cursor:pointer;border:2px solid #fff8c4;
-  display:none;opacity:0;transition:opacity .25s,transform .25s;
-  white-space:nowrap;
-}
-#adToast.show{display:block;opacity:1;transform:translateX(-50%) translateY(0)}
-#adToast:hover{transform:translateX(-50%) translateY(-2px) scale(1.04)}
-
-/* ===== الجراج ===== */
-#shop{position:fixed;inset:0;z-index:20;background:rgba(11,6,24,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;overflow-y:auto}
-#shop.show{display:flex}
-#shop h2{font-size:clamp(24px,5vw,38px);margin:0;color:#ffd400;letter-spacing:2px}
-.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;width:min(900px,96vw)}
-.shopItem{background:linear-gradient(135deg,#241646,#48217a);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.shopItem .icon{font-size:36px}
-.shopItem .name{font-weight:800;font-size:16px;color:#fff}
-.shopItem .desc{font-size:12px;opacity:.75}
-.shopItem .price{font-weight:800;color:#ffd400;font-size:15px;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:20px}
-.shopItem button{font:inherit;font-weight:800;font-size:14px;padding:8px 20px;border:0;border-radius:30px;cursor:pointer;color:#111;background:linear-gradient(90deg,#ffd400,#ff9d00);box-shadow:0 0 16px rgba(255,212,0,.55)}
-.shopItem button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-#shopClose{font:inherit;font-weight:800;font-size:16px;padding:10px 30px;border:0;border-radius:40px;color:#fff;cursor:pointer;background:linear-gradient(90deg,#ff2d95,#ff7a00);box-shadow:0 0 20px rgba(255,45,149,.65)}
-#coinBar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:15;background:rgba(0,0,0,.55);padding:6px 18px;border-radius:30px;font-weight:800;font-size:18px;color:#ffd400;border:2px solid rgba(255,212,0,.35);display:none;align-items:center;gap:8px}
-#coinBar.show{display:flex}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sbtn{font:inherit;font-weight:700;font-size:15px;padding:9px 20px;border:1px solid rgba(255,255,255,.35);border-radius:30px;color:#fff;background:rgba(255,255,255,.1);cursor:pointer}
+#dlBtn{display:none}#dlBtn.show{display:inline-block}
+#cn{font-weight:800;color:#ffd400;font-size:18px}
+#gar{display:none;flex-direction:column;gap:8px;width:min(420px,90vw);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.gr button{font:inherit;font-weight:800;padding:8px 16px;border:0;border-radius:20px;background:#ffd400;color:#111;cursor:pointer}
+.gr button:disabled{opacity:.4;cursor:default}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -102,24 +72,8 @@ p{margin:0;opacity:.88;line-height:1.7}
 <body>
 <div id="rot">حوّل التابلت للوضع الأفقي عشان تلعب 🔄</div>
 <div id="fx"></div><div id="fl"></div>
-
-<div id="hud">
-  <div id="sp"><b id="kmh">0</b><small>كم/س</small></div>
-  <div id="lp"></div>
-  <div id="tm"><b id="t">60</b><i><u id="nb"></u></i></div>
-  <div id="sc"><small>النقاط</small><b id="s">0</b><span id="cb"></span></div>
-</div>
-<div id="coinBar">💰 <span id="coinCount">0</span> عملة</div>
+<div id="hud"><div id="sp"><b id="kmh">0</b><small>كم/س</small></div><div id="lp"></div><div id="tm"><b id="t">60</b><i><u id="nb"></u></i></div><div id="sc"><small>النقاط</small><b id="s">0</b><span id="cb"></span></div></div>
 <div id="toast"></div>
-
-<!-- ===== الإعلان الصغير الثابت فوق (مدمج في اللعبة) ===== -->
-<a id="topAd" href="https://uplcm.com/4/12541447" target="_blank" rel="noopener" title="عرض خاص">
-  <span class="spark">💎</span>
-  <span>عرض خاص</span>
-</a>
-
-<!-- ===== إعلان Toast ذهبي ===== -->
-<div id="adToast"></div>
 
 <div id="wh" title="اسحب الدركسيون">
 <svg viewBox="0 0 200 200">
@@ -146,36 +100,82 @@ p{margin:0;opacity:.88;line-height:1.7}
     <span class="cra">يوسف طه</span>
   </div>
   <p id="msg">سباق ثلاثي الأبعاد.. اسحب الدركسيون، اضغط البنزين، وتفادى العربيات!</p>
+  <div id="cn">🪙 0</div>
   <div class="cars" id="cs"></div>
-  <button id="ad2">🎁 شاهد إعلان واكمل +20 ثانية</button>
+  <div id="gar"></div>
+  <button id="ad2">🎁 كمّل +20 ثانية (مرة واحدة)</button>
   <button id="go">ابدأ السباق</button>
+  <div class="row2">
+    <button class="sbtn" id="garBtn">🛠 الجراج</button>
+    <button class="sbtn" id="dlBtn">✨ ادعم المطوّر (يفتح عرض في تبويب جديد)</button>
+  </div>
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
 
-<div id="shop">
-  <h2>🛠️ جراج التطوير</h2>
-  <div class="shopGrid" id="shopGrid"></div>
-  <button id="shopClose">إغلاق</button>
-</div>
-
 <script>
-// ========== إعدادات الإعلانات ==========
-const AD_LINK = "https://uplcm.com/4/12541447";
-const AD_COOLDOWN = 30000; // 30 ثانية بين كل إعلان وآخر
-let lastAdTime = 0;
+/* ===================== إعدادات الإعلانات =====================
+   كل إعلان ليه مفتاح on: true/false. غيّرهم براحتك.
+   الإعلانات بتتحمّل بس في شاشة البداية أو النهاية، مش وقت السباق،
+   وبعد ما اللاعب يلعب سباقين على الأقل. */
+const ADS={
+  vignette:{on:true, src:'https://n6wxm.com/vignette.min.js', zone:'12541451'},
+  inpage:  {on:true, src:'https://nap5k.com/tag.min.js',       zone:'12541456'},
+  push:    {on:true, src:'https://5gvci.com/act/files/tag.min.js?z=12541462'},
+  onclick: {on:false,src:'https://al5sm.com/tag.min.js',       zone:'12541468'},   /* مقفول: بيفتح تبويبات */
+  multitag:{on:false,src:'https://quge5.com/88/tag.min.js',     zone:'326319'}      /* مقفول: بيكرر باقي الأنواع */
+};
+const DIRECT_LINK="https://uplcm.com/4/12541447";
 
-function canShowAd(){
-  return Date.now() - lastAdTime >= AD_COOLDOWN;
+function injectAd(a){
+  if(!a||!a.on||a.done)return;a.done=1;
+  try{const s=document.createElement('script');if(a.zone)s.dataset.zone=a.zone;s.src=a.src;s.async=true;s.setAttribute('data-cfasync','false');s.onerror=()=>{};(document.body||document.documentElement).appendChild(s)}catch(e){}
 }
-function openAd(){
-  if(!canShowAd()) return false;
-  lastAdTime = Date.now();
-  try{ window.open(AD_LINK, "_blank"); }catch(e){}
-  return true;
-}
+/* خوارزمية الإعلانات: ضغط الإعلانات بيزيد تدريجيًا حسب اللعب، ومفيش إعلان وقت السباق */
+const AM={
+  s:{},
+  load(){try{this.s=JSON.parse(localStorage.getItem('tr_ads'))||{}}catch(e){this.s={}}
+    this.s.races=this.s.races||0;this.s.stage=this.s.stage||0;this.s.sessions=(this.s.sessions||0)+1;this.t0=Date.now();this.sr=0;this.save()},
+  save(){try{localStorage.setItem('tr_ads',JSON.stringify(this.s))}catch(e){}},
+  raceEnd(){
+    const s=this.s,mins=(Date.now()-this.t0)/60000;s.races++;this.sr++;
+    /* المرحلة 1: إعلان Vignette وبانر صغير، بعد سباقين أو 4 دقايق لعب */
+    if(s.stage<1&&(s.races>=2||mins>=4))s.stage=1;
+    /* المرحلة 2: طلب إذن الإشعارات، بعد 4 سباقات ولاعب راجع أو 8 دقايق لعب */
+    if(s.stage<2&&s.races>=4&&(s.sessions>=2||mins>=8))s.stage=2;
+    /* مفيش إعلان قبل ما اللاعب يخلّص سباق في الجلسة دي */
+    if(this.sr>=1){
+      if(s.stage>=1){injectAd(ADS.vignette);injectAd(ADS.inpage)}
+      if(s.stage>=2)injectAd(ADS.push);
+      if(s.stage>=3){injectAd(ADS.onclick);injectAd(ADS.multitag)}
+    }
+    this.save()
+  }
+};
+AM.load();
+function openSupportLink(){try{window.open(DIRECT_LINK,"_blank","noopener")}catch(e){}}
 
-// ========== Three.js setup ==========
+/* ===================== الجراج والعملات ===================== */
+let G={coins:0,up:{spd:0,nit:0,time:0},gift:''},giftTxt='';
+try{const x=JSON.parse(localStorage.getItem('tr3_g'));if(x&&x.up)G=x}catch(e){}
+const saveG=()=>{try{localStorage.setItem('tr3_g',JSON.stringify(G))}catch(e){}};
+{const td=new Date().toDateString();if(G.gift!==td){G.gift=td;G.coins+=50;giftTxt='هدية اليوم +50';saveG()}}
+const UPS=[['spd','⚡ سرعة قصوى'],['nit','🔵 نيترو أقوى'],['time','⏱ وقت إضافي']];
+const upCost=k=>Math.round(150*Math.pow(1.7,G.up[k]));
+
 const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+function renderGar(){
+  $('cn').textContent='🪙 '+G.coins+(giftTxt?'  •  '+giftTxt:'');
+  const el=$('gar');el.innerHTML='';
+  UPS.forEach(([k,n])=>{const l=G.up[k],full=l>=5,r=document.createElement('div');r.className='gr';
+    const t=document.createElement('span');t.textContent=n+' • مستوى '+l+'/5';
+    const b=document.createElement('button');b.textContent=full?'أقصى مستوى':upCost(k)+' 🪙';b.disabled=full||G.coins<upCost(k);
+    b.onclick=()=>{if(!full&&G.coins>=upCost(k)){G.coins-=upCost(k);G.up[k]++;saveG();renderGar()}};
+    r.append(t,b);el.appendChild(r)})
+}
+$('garBtn').onclick=()=>{const g=$('gar');g.style.display=g.style.display==='flex'?'none':'flex';renderGar()};
+renderGar();
+
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.outputEncoding=THREE.sRGBEncoding;document.body.prepend(R.domElement);
@@ -201,6 +201,7 @@ g.fillStyle='#f4f4f4';for(let y=0;y<h;y+=128){g.fillRect(w/3-3,y,6,64);g.fillRec
 roadT.repeat.set(1,1);
 const curbT=ctex(64,64,(g)=>{g.fillStyle='#e8212c';g.fillRect(0,0,64,32);g.fillStyle='#f4f4f4';g.fillRect(0,32,64,32)});
 const grassT=ctex(128,128,(g,w,h)=>{g.fillStyle='#183a2c';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`hsl(${130+Math.random()*30},${35+Math.random()*20}%,${12+Math.random()*12}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,3)}});grassT.repeat.set(700,700);
+
 function ribbon(o1,o2,mat,vs,y){const pos=[],uv=[],idx=[];for(let i=0;i<=S;i++){const k=i%S,p=P[k],r=Rt[k];pos.push(p.x+r.x*o1,y,p.z+r.z*o1,p.x+r.x*o2,y,p.z+r.z*o2);uv.push(0,i*dl/vs,1,i*dl/vs)}
 for(let i=0;i<S;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m)}
 ribbon(-hw,hw,new THREE.MeshStandardMaterial({map:roadT,roughness:.82,metalness:.05,side:THREE.DoubleSide}),24,.02);
@@ -234,7 +235,6 @@ const bodyG=prof([[0,.35],[0,.8],[.5,.95],[1.25,1],[1.75,1.42],[2.8,1.42],[3.2,1
 const glassG=prof([[1.5,1.06],[1.85,1.4],[2.75,1.4],[3.1,1.06]],{depth:2,bevelEnabled:false}).translate(-2.25,0,-1);
 function mk(color,player){const g=new THREE.Group(),body=new THREE.Group();g.add(body);
 const bm=new THREE.Mesh(bodyG,new THREE.MeshPhysicalMaterial({color,metalness:.65,roughness:.26,clearcoat:1,clearcoatRoughness:.04}));bm.rotation.y=-Math.PI/2;bm.castShadow=true;body.add(bm);
-g.userData.carMat=bm.material;
 const cg=new THREE.Mesh(glassG,gm);cg.rotation.y=-Math.PI/2;body.add(cg);
 const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.62),gm);ws.position.set(0,1.327,.87);ws.rotation.x=-.762;body.add(ws);
 const rw=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.62),gm);rw.position.set(0,1.34,-.86);rw.rotation.x=-2.269;body.add(rw);
@@ -255,57 +255,8 @@ scene.add(g);return g}
 
 const PAL=[0xff2d95,0x00b8ff,0xffc400];let myc=0;const cs=$('cs');
 PAL.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c.toString(16).padStart(6,'0');if(!i)b.className='s';
-b.onclick=()=>{myc=i;[...cs.children].forEach((x,j)=>x.className=j==i?'s':'');me.g.userData.carMat.color.setHex(c)};cs.appendChild(b)});
-
-const me={
-  g:mk(PAL[0],true),pos:V(0,0,0),h:0,speed:0,idx:0,steer:0,
-  upgrades:{ engine:0, nitro:0, brakes:0, magnet:0, shield:0 },
-  coins: 0
-};
-try{
-  const saved = JSON.parse(localStorage.getItem('tr3_save')||'{}');
-  if(saved.coins) me.coins = saved.coins;
-  if(saved.upgrades) me.upgrades = saved.upgrades;
-}catch(e){}
-function save(){try{localStorage.setItem('tr3_save',JSON.stringify({coins:me.coins,upgrades:me.upgrades}))}catch(e){}}
-
-const SHOP_ITEMS = [
-  {key:'engine',  icon:'⚙️', name:'محرك أسرع',       desc:'+15% سرعة قصوى لكل مستوى', price:50},
-  {key:'nitro',   icon:'🔥', name:'نيترو أقوى',      desc:'+20% قوة نيترو لكل مستوى', price:60},
-  {key:'brakes',  icon:'🛑', name:'فرامل أفضل',      desc:'توقف أسرع', price:40},
-  {key:'magnet',  icon:'🧲', name:'مغناطيس عملات',   desc:'جذب العملات من مسافة', price:80},
-  {key:'shield',  icon:'🛡️', name:'درع ضد التصادم', desc:'يقلل أثر التصادم', price:100},
-];
-const MAX_UPG = 5;
-
-function renderShop(){
-  const grid=$('shopGrid'); grid.innerHTML='';
-  SHOP_ITEMS.forEach(item=>{
-    const lvl = me.upgrades[item.key] || 0;
-    const el = document.createElement('div'); el.className='shopItem';
-    const price = item.price * (lvl+1);
-    el.innerHTML=`
-      <div class="icon">${item.icon}</div>
-      <div class="name">${item.name}</div>
-      <div class="desc">${item.desc}</div>
-      <div class="price">المستوى ${lvl}/${MAX_UPG} • ${price} 💰</div>
-      <button ${lvl>=MAX_UPG?'disabled':''}>${lvl>=MAX_UPG?'مكتمل':'ارفع المستوى'}</button>
-    `;
-    el.querySelector('button').onclick=()=>{
-      if(lvl>=MAX_UPG) return;
-      if(me.coins < price){ toast('مش عندك عملات كفاية!',1.5); return; }
-      me.coins -= price;
-      me.upgrades[item.key] = lvl+1;
-      save(); renderShop(); updateCoinBar();
-      toast('تم التطوير! ✅',1.2);
-    };
-    grid.appendChild(el);
-  });
-}
-function updateCoinBar(){ $('coinCount').textContent = me.coins; }
-function openShop(){ $('shop').classList.add('show'); renderShop(); }
-function closeShop(){ $('shop').classList.remove('show'); }
-
+b.onclick=()=>{myc=i;[...cs.children].forEach((x,j)=>x.className=j==i?'s':'');me.g.userData.body.children[0].material.color.setHex(c)};cs.appendChild(b)});
+const me={g:mk(PAL[0],true),pos:V(0,0,0),h:0,speed:0,idx:0,steer:0};
 const AC=[0xe8e8f0,0x2d6bff,0xe63946,0x2bd47d,0x9b5cff,0x222831,0xff7a00];
 const ai=[];for(let i=0;i<26;i++)ai.push({g:mk(AC[i%AC.length]),u:0,lane:[-9.5,0,9.5][i%3],sp:22+Math.random()*20,rel:0,pos:V(0,0,0)});
 
@@ -325,224 +276,107 @@ function snd(){if(au){au.resume&&au.resume();return}try{au=new(window.AudioConte
 function boom(){if(!au)return;const t=au.currentTime,o=au.createOscillator(),g=au.createGain();o.type='square';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(30,t+.4);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(au.destination);o.start();o.stop(t+.4)}
 
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
-let roundCount=0; // عدد الجولات
-let passCount=0;  // عدد العربيات اللي اتخطت
-let lastAdShown = 0;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2');
-const adToast=$('adToast');
+const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2'),dlBtn=$('dlBtn');
 let usedCont=false;
+dlBtn.classList.add('show');
 
 function toast(t,d){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=d}
-function place(){
-  me.idx=0;me.pos.set(P[0].x,0,P[0].z);me.h=Math.atan2(T[0].x,T[0].z);hc=me.h;me.speed=0;me.steer=0;wAng=0;
-  ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1});
-  passCount=0; // تصفير عداد التخطي كل جولة
-}
+function place(){me.idx=0;me.pos.set(P[0].x,0,P[0].z);me.h=Math.atan2(T[0].x,T[0].z);hc=me.h;me.speed=0;me.steer=0;wAng=0;
+ai.forEach((a,i)=>{a.u=90+i*(S-200)/ai.length;a.rel=1})}
 
-// ===== إعلان Toast ذهبي =====
-function showAdToast(text, onClick, duration=4000){
-  adToast.textContent = text;
-  adToast.classList.add('show');
-  adToast.onclick = ()=>{
-    adToast.classList.remove('show');
-    if(onClick) onClick();
-  };
-  if(duration>0) setTimeout(()=>adToast.classList.remove('show'), duration);
-}
+/* زرار دعم المطوّر: بيفتح العرض بعد ضغطة اللاعب بنفسه، ومن غير أي مكافأة */
+dlBtn.onclick=()=>{ openSupportLink(); };
 
-// ===== زر "🎁 شاهد إعلان واكمل +20 ثانية" =====
+go.onclick=()=>{
+  usedCont=false;
+  ad2.style.display='none';
+  dlBtn.classList.remove('show');
+  $('gar').style.display='none';
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+  try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+  snd();place();score=0;tl=60+5*G.up.time;nitro=100;combo=0;lap=1;inv=0;st='play';ov.className='h';$('hud').style.display='block'
+};
+
 ad2.onclick=()=>{
   if(usedCont)return;
-  if(!canShowAd()){ toast('استنى شوية!',1.2); return; }
   usedCont=true;
-  openAd();
   tl=20;inv=2;combo=0;
   st='play';ov.className='h';ad2.style.display='none';
+  dlBtn.classList.remove('show');
   go.textContent='ابدأ السباق';
   toast('كمّل! +20 ثانية',1.5);
 };
 
-// ===== بدء اللعب =====
-go.onclick=()=>{
-  usedCont=false;
-  ad2.style.display='none';
-  roundCount++;
-  $('coinBar').classList.add('show');
-  updateCoinBar();
-  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
-  try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-  snd();place();score=0;tl=60;nitro=100;combo=0;lap=1;inv=0;
-  st='play';ov.className='h';$('hud').style.display='block';
-};
-
-// ===== انتهاء الجولة =====
 function over(){
   st='over';
   ad2.style.display=usedCont?'none':'inline-block';
-  $('coinBar').classList.remove('show');
+  dlBtn.classList.add('show');
   if(score>best){best=score|0;try{localStorage.setItem('tr3_best',best)}catch(e){}}
-  const earned = Math.floor(score/10);
-  if(earned>0){ me.coins += earned; save(); }
-  msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b><br>💰 كسبت <b>${earned}</b> عملة!`;
+  const earn=Math.floor(score/8)+lap*5;G.coins+=earn;saveG();giftTxt='';renderGar();
+  msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b><br>🪙 ربحت +${earn} عملة`;
   go.textContent='إعادة السباق';
   ov.className='';
-
-  // ===== إعلان كل 3 جولات (تلقائي بس بلطف) =====
-  if(roundCount > 0 && roundCount % 3 === 0 && canShowAd()){
-    showAdToast('💎 عرض خاص!', ()=>openAd());
-    lastAdShown = Date.now();
-  }
+  AM.raceEnd();
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
-function step(dt){
-  tm+=dt;
-  const play=st=='play';
-  const sp=me.speed/92;
+function step(dt){tm+=dt;const play=st=='play';
+const sp=me.speed/92;
 
-  if(!drag)wAng+=(0-wAng)*Math.min(1,dt*(2+3*Math.min(1,me.speed/60)));
-  wh.style.transform=`rotate(${wAng}deg)`;
-  const wr=Math.max(-1,Math.min(1,wAng/400)),wS=Math.sign(wr)*Math.pow(Math.abs(wr),1.5);
+if(!drag)wAng+=(0-wAng)*Math.min(1,dt*(2+3*Math.min(1,me.speed/60)));
+wh.style.transform=`rotate(${wAng}deg)`;
+const wr=Math.max(-1,Math.min(1,wAng/400)),wS=Math.sign(wr)*Math.pow(Math.abs(wr),1.5);
 
-  if(play){
-    const G=K.G,B=K.B,N=K.N&&nitro>0&&G;Nn=N;
-    const engLvl = me.upgrades.engine||0;
-    const nitLvl = me.upgrades.nitro||0;
-    const mx = (N?135:92) * (1+engLvl*0.15);
-    let acc;
-    if(B)acc=-55;
-    else if(G)acc=(N?(48*(1+nitLvl*0.2)):30)*(1-Math.pow(me.speed/mx,1.6));
-    else acc=-18;
-    me.speed=Math.max(0,me.speed+acc*dt);
+if(play){
+  const G_=K.G,B=K.B,N=K.N&&nitro>0&&G_;Nn=N;
+  const SM=1+.05*G.up.spd,mx=(N?135:92)*SM;let acc;
+  if(B)acc=-55;else if(G_)acc=(N?48:30)*(1-Math.pow(me.speed/mx,1.6));else acc=-18;
+  me.speed=Math.max(0,me.speed+acc*dt);
+  const kb=(K.R?1:0)-(K.L?1:0),tgt=Math.max(-1,Math.min(1,wS+kb));
+  me.steer+=(tgt-me.steer)*Math.min(1,dt*10);
+  me.h-=me.steer*(2.6-1.2*Math.min(1,me.speed/110))*dt*Math.min(1,me.speed/12);
+  me.pos.x+=Math.sin(me.h)*me.speed*dt;me.pos.z+=Math.cos(me.h)*me.speed*dt;
+  let bi=me.idx,bd=1e12;for(let k=-30;k<=30;k++){const j=(me.idx+k+S)%S,dx=me.pos.x-P[j].x,dz=me.pos.z-P[j].z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=j}}
+  if(me.idx>S*.85&&bi<S*.15){lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8)}me.idx=bi;
+  const r=Rt[bi],lat=(me.pos.x-P[bi].x)*r.x+(me.pos.z-P[bi].z)*r.z,lim=hw+1.9;
+  if(Math.abs(lat)>lim){const s=Math.sign(lat),o=Math.abs(lat)-lim;me.pos.x-=r.x*s*o;me.pos.z-=r.z*s*o;me.speed*=Math.exp(-1.6*dt);me.h+=adiff(Math.atan2(T[bi].x,T[bi].z),me.h)*Math.min(1,dt*3);shake=Math.max(shake,.35)}
+  nitro=N?Math.max(0,nitro-34*(1-.12*G.up.nit)*dt):Math.min(100,nitro+7*(1+.2*G.up.nit)*dt);
+  tl-=dt;if(tl<=0){tl=0;over()}
+  score+=me.speed*dt*.12*(1+Math.min(combo,10)*.1);inv=Math.max(0,inv-dt);
+}else{me.speed=Math.max(0,me.speed-40*dt);me.steer+=(0-me.steer)*Math.min(1,dt*5);Nn=0}
 
-    const kb=(K.R?1:0)-(K.L?1:0),tgt=Math.max(-1,Math.min(1,wS+kb));
-    me.steer+=(tgt-me.steer)*Math.min(1,dt*10);
-    me.h-=me.steer*(2.6-1.2*Math.min(1,me.speed/110))*dt*Math.min(1,me.speed/12);
-    me.pos.x+=Math.sin(me.h)*me.speed*dt;me.pos.z+=Math.cos(me.h)*me.speed*dt;
+for(const a of ai){a.u=(a.u+a.sp*dt/dl)%S;const i=Math.floor(a.u),f=a.u-i,p=P[i],q=P[(i+1)%S],r=Rt[i];a.pos.set(p.x+(q.x-p.x)*f+r.x*a.lane,0,p.z+(q.z-p.z)*f+r.z*a.lane);a.g.position.copy(a.pos);a.g.rotation.y=Math.atan2(T[i].x,T[i].z);
+a.g.userData.w.forEach(w=>w.s.rotation.x+=a.sp*dt/.34);
+if(play){const dx=a.pos.x-me.pos.x,dz=a.pos.z-me.pos.z,fx=Math.sin(me.h),fz=Math.cos(me.h),fw=dx*fx+dz*fz,lt=dx*-fz+dz*fx;
+if(Math.abs(fw)<4.4&&Math.abs(lt)<1.95&&inv<=0){me.speed=Math.min(me.speed,a.sp*.5);shake=1;inv=1.2;combo=0;tl=Math.max(0,tl-2);me.pos.x-=-fz*Math.sign(lt)*.6;me.pos.z-=fx*Math.sign(lt)*.6;toast('تصادم! -2 ثانية',1);boom();$('fl').style.opacity=.5}
+const rel=((a.u-me.idx+S*1.5)%S)-S/2;if(a.rel>0&&rel<=0&&a.rel<14&&Math.abs(lt)<8){combo++;score+=100*combo;nitro=Math.min(100,nitro+10);toast('تخطي! x'+combo,.9)}a.rel=rel}}
 
-    let bi=me.idx,bd=1e12;for(let k=-30;k<=30;k++){const j=(me.idx+k+S)%S,dx=me.pos.x-P[j].x,dz=me.pos.z-P[j].z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=j}}
-    if(me.idx>S*.85&&bi<S*.15){lap++;tl+=25;toast('لفة '+lap+' • +25 ثانية',1.8)}me.idx=bi;
+const g=me.g;g.position.set(me.pos.x,0,me.pos.z);g.rotation.y=me.h;const ud=g.userData;
+ud.body.rotation.z+=(-me.steer*Math.min(sp,1)*.07-ud.body.rotation.z)*Math.min(1,dt*6);
+ud.body.rotation.x+=((play&&K.B?.035:-Math.min(sp,1)*.015)-ud.body.rotation.x)*Math.min(1,dt*4);
+ud.w.forEach(w=>{w.s.rotation.x+=me.speed*dt/.34;if(w.f)w.pv.rotation.y=-me.steer*.4});ud.tl.emissiveIntensity=play&&K.B?4:1.3;ud.fl.forEach(f=>{f.visible=!!Nn;f.scale.z=.7+Math.random()*.6});
 
-    const r=Rt[bi],lat=(me.pos.x-P[bi].x)*r.x+(me.pos.z-P[bi].z)*r.z,lim=hw+1.9;
-    if(Math.abs(lat)>lim){
-      const s=Math.sign(lat),o=Math.abs(lat)-lim;
-      me.pos.x-=r.x*s*o;me.pos.z-=r.z*s*o;
-      me.speed*=Math.exp(-1.6*dt);
-      me.h+=adiff(Math.atan2(T[bi].x,T[bi].z),me.h)*Math.min(1,dt*3);
-      shake=Math.max(shake,.35);
-    }
+const spd=Math.min(sp,1.5);
+if(play||st=='over'){hc+=adiff(me.h,hc)*(1-Math.exp(-5*dt));const d=7.8+spd*2.2;cam.position.set(me.pos.x-Math.sin(hc)*d,2.5+spd*.5,me.pos.z-Math.cos(hc)*d);
+if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.4}
+cam.lookAt(me.pos.x+Math.sin(me.h)*9,1.3,me.pos.z+Math.cos(me.h)*9);
+const fv=60+spd*16+(Nn?10:0);cam.fov+=(fv-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
+else{const a=tm*.35;cam.position.set(me.pos.x+Math.cos(a)*8,2.4,me.pos.z+Math.sin(a)*8);cam.lookAt(me.pos.x,.9,me.pos.z);cam.fov=55;cam.updateProjectionMatrix()}
+sun.target.position.set(me.pos.x,0,me.pos.z);sun.position.set(me.pos.x+SD.x*120,SD.y*120,me.pos.z+SD.z*120);
 
-    nitro=N?Math.max(0,nitro-34*dt):Math.min(100,nitro+7*dt);
-    tl-=dt;if(tl<=0){tl=0;over()}
-    score+=me.speed*dt*.12*(1+Math.min(combo,10)*.1);
-    inv=Math.max(0,inv-dt);
-  } else {
-    me.speed=Math.max(0,me.speed-40*dt);
-    me.steer+=(0-me.steer)*Math.min(1,dt*5);
-    Nn=0;
-  }
-
-  for(const a of ai){
-    a.u=(a.u+a.sp*dt/dl)%S;
-    const i=Math.floor(a.u),f=a.u-i,p=P[i],q=P[(i+1)%S],r=Rt[i];
-    a.pos.set(p.x+(q.x-p.x)*f+r.x*a.lane,0,p.z+(q.z-p.z)*f+r.z*a.lane);
-    a.g.position.copy(a.pos);
-    a.g.rotation.y=Math.atan2(T[i].x,T[i].z);
-    a.g.userData.w.forEach(w=>w.s.rotation.x+=a.sp*dt/.34);
-
-    if(play){
-      const dx=a.pos.x-me.pos.x,dz=a.pos.z-me.pos.z;
-      const fx=Math.sin(me.h),fz=Math.cos(me.h);
-      const fw=dx*fx+dz*fz,lt=dx*-fz+dz*fx;
-      if(Math.abs(fw)<4.4&&Math.abs(lt)<1.95&&inv<=0){
-        const sh = me.upgrades.shield||0;
-        me.speed=Math.min(me.speed,a.sp*.5);
-        shake=1;inv=1.2;combo=0;
-        if(sh===0) tl=Math.max(0,tl-2);
-        me.pos.x-=-fz*Math.sign(lt)*.6;
-        me.pos.z-=fx*Math.sign(lt)*.6;
-        toast(sh>0?'🛡️ درعك امتص التصادم!':'تصادم! -2 ثانية',1);
-        if(sh===0) boom();
-        $('fl').style.opacity=.5;
-      }
-      const rel=((a.u-me.idx+S*1.5)%S)-S/2;
-      if(a.rel>0&&rel<=0&&a.rel<14&&Math.abs(lt)<8){
-        combo++;score+=100*combo;nitro=Math.min(100,nitro+10);
-        toast('تخطي! x'+combo,.9);
-        // ===== إعلان كل 5 عربيات تتخطاها =====
-        passCount++;
-        if(passCount > 0 && passCount % 5 === 0 && canShowAd()){
-          showAdToast('💎 عرض خاص!', ()=>openAd());
-          lastAdShown = Date.now();
-        }
-      }
-      a.rel=rel;
-    }
-  }
-
-  const g=me.g;g.position.set(me.pos.x,0,me.pos.z);g.rotation.y=me.h;
-  const ud=g.userData;
-  ud.body.rotation.z+=(-me.steer*Math.min(sp,1)*.07-ud.body.rotation.z)*Math.min(1,dt*6);
-  ud.body.rotation.x+=((play&&K.B?.035:-Math.min(sp,1)*.015)-ud.body.rotation.x)*Math.min(1,dt*4);
-  ud.w.forEach(w=>{w.s.rotation.x+=me.speed*dt/.34;if(w.f)w.pv.rotation.y=-me.steer*.4});
-  ud.tl.emissiveIntensity=play&&K.B?4:1.3;
-  ud.fl.forEach(f=>{f.visible=!!Nn;f.scale.z=.7+Math.random()*.6});
-
-  const spd=Math.min(sp,1.5);
-  if(play||st=='over'){
-    hc+=adiff(me.h,hc)*(1-Math.exp(-5*dt));
-    const d=7.8+spd*2.2;
-    cam.position.set(me.pos.x-Math.sin(hc)*d,2.5+spd*.5,me.pos.z-Math.cos(hc)*d);
-    if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.4}
-    cam.lookAt(me.pos.x+Math.sin(me.h)*9,1.3,me.pos.z+Math.cos(me.h)*9);
-    const fv=60+spd*16+(Nn?10:0);
-    cam.fov+=(fv-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
-  } else {
-    const a=tm*.35;
-    cam.position.set(me.pos.x+Math.cos(a)*8,2.4,me.pos.z+Math.sin(a)*8);
-    cam.lookAt(me.pos.x,.9,me.pos.z);
-    cam.fov=55;cam.updateProjectionMatrix();
-  }
-  sun.target.position.set(me.pos.x,0,me.pos.z);
-  sun.position.set(me.pos.x+SD.x*120,SD.y*120,me.pos.z+SD.z*120);
-
-  if(shake>0)shake=Math.max(0,shake-dt*2.2);
-  const fl=$('fl');if(+fl.style.opacity>0)fl.style.opacity=Math.max(0,fl.style.opacity-dt*2);
-  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
-  $('fx').style.opacity=Nn?.9:0;
-
-  if(play){
-    $('kmh').textContent=Math.round(me.speed*3.3);
-    $('t').textContent=Math.ceil(tl);
-    $('t').style.color=tl<10?'#ff4d4d':'#fff';
-    $('nb').style.width=nitro+'%';
-    $('s').textContent=score|0;
-    $('cb').textContent=combo>1?'كومبو x'+combo:'';
-    $('lp').textContent='لفة '+lap;
-  }
-  if(au&&gn){
-    gn.gain.value=play?.05:.02;
-    osc.frequency.value=45+Math.min(sp,1.5)*190+(Nn?30:0);
-  }
-}
-
-// زر الجراج
-const startShopBtn = document.createElement('button');
-startShopBtn.textContent = '🛠️ فتح الجراج للتطوير';
-startShopBtn.style.cssText = 'font:inherit;font-weight:800;font-size:16px;padding:10px 28px;border:0;border-radius:30px;color:#111;background:linear-gradient(90deg,#00e5ff,#ff2d95);cursor:pointer;box-shadow:0 0 18px rgba(0,229,255,.55);';
-startShopBtn.onclick = openShop;
-$('ov').appendChild(startShopBtn);
-
-$('shopClose').onclick = closeShop;
+if(shake>0)shake=Math.max(0,shake-dt*2.2);const fl=$('fl');if(+fl.style.opacity>0)fl.style.opacity=Math.max(0,fl.style.opacity-dt*2);
+if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
+$('fx').style.opacity=Nn?.9:0;
+if(play){$('kmh').textContent=Math.round(me.speed*3.3);$('t').textContent=Math.ceil(tl);$('t').style.color=tl<10?'#ff4d4d':'#fff';$('nb').style.width=nitro+'%';$('s').textContent=score|0;$('cb').textContent=combo>1?'كومبو x'+combo:'';$('lp').textContent='لفة '+lap}
+if(au){gn.gain.value=play?.05:.02;osc.frequency.value=45+Math.min(sp,1.5)*190+(Nn?30:0)}}
 
 place();
 let lt=performance.now();
 function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);R.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-updateCoinBar();
 </script>
 </body>
 </html>
