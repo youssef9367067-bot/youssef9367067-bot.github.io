@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- 1) إعلان Vignette -->
+<!-- 1) Vignette Banner الحقيقي (Zone 12541451) -->
 <script>(function(s){s.dataset.zone='12541451',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
-<!-- 2) Popunder -->
+<!-- 2) Popunder الحقيقي (Zone 12541456) -->
 <script>(function(s){s.dataset.zone='12541456',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 
-<!-- 3) Push -->
+<!-- 3) In-Page Push الحقيقي في الزاوية (Zone 12541468) -->
+<script>(function(s){s.dataset.zone='12541468',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<!-- 4) Push Notifications الحقيقي (Zone 12541462) -->
 <script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
 <script>
 if('serviceWorker' in navigator){
@@ -50,29 +53,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nos{position:fixed;left:calc(3vw + min(13vh,110px) + 2.2vw + min(7.5vh,64px) - 33px);bottom:calc(3vh + min(30vh,220px) + 16px);width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8cf6ff,#1464b0 70%);border:3px solid #dff;color:#fff;font:900 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(0,229,255,.6);z-index:5;touch-action:none;cursor:pointer}
 .nos.on{transform:scale(.92);filter:brightness(1.3)}
 
-/* الإعلان الثابت في الزاوية */
-#cornerAd{
-  position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:35;
-  display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:30px;
-  background:linear-gradient(135deg,#ffd400,#ff6a00);color:#111;font-weight:900;font-size:13px;
-  box-shadow:0 4px 15px rgba(255,152,0,.7),inset 0 1px 0 rgba(255,255,255,.6);
-  border:2px solid #fff8c4;cursor:pointer;user-select:none;
-  animation:pulseCorner 2.5s ease-in-out infinite;
-}
-@keyframes pulseCorner{0%,100%{box-shadow:0 4px 15px rgba(255,152,0,.7)}50%{box-shadow:0 4px 25px rgba(255,212,0,1)}}
-#cornerAd:active{transform:scale(.95)}
-
 /* شريط التحديات */
 #challengeBar{
   position:fixed;bottom:calc(1vh + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
   z-index:30;background:rgba(11,6,24,.85);border:1.5px solid rgba(255,212,0,.5);
   border-radius:20px;padding:6px 16px;font-weight:800;font-size:13px;color:#ffd400;
-  display:none;align-items:center;gap:8px;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
   box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none;
 }
-#challengeBar.show{display:flex}
 
-/* شاشة البداية */
 #ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(11,6,24,.6);text-align:center;padding:20px;overflow:auto}
 #ov.h{display:none}
 h1{margin:0;font-size:clamp(40px,10vw,84px);font-style:italic;letter-spacing:2px;background:linear-gradient(90deg,var(--p),#ffb300,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,149,.6))}
@@ -106,9 +95,6 @@ p{margin:0;opacity:.88;line-height:1.7}
   <div id="sc"><small>النقاط</small><b id="s">0</b><span id="cb"></span></div>
 </div>
 <div id="toast"></div>
-
-<!-- الإعلان الثابت في الزاوية -->
-<button id="cornerAd">💎 مكافأة</button>
 
 <!-- شريط التحديات -->
 <div id="challengeBar">🏆 <span id="challengeTxt">ابدأ التحديات!</span></div>
@@ -207,10 +193,9 @@ const CHALLENGES = [
   {id:'ad1',   txt:'شاهد إعلان واحد',        reward:'+100 🪙',      check:()=>ad20Count>=1}
 ];
 let passTotal=0, crashes=0, nitroUses=0, ad20Count=0;
-let activeChallenge='';
 
 function checkChallenges(){
-  if(!st==='play') return;
+  if(st!=='play') return;
   for(const c of CHALLENGES){
     if(G.done[c.id]) continue;
     if(c.check()){
@@ -225,7 +210,6 @@ function checkChallenges(){
       updateChallengeBar(c);
     }
   }
-  // تحديث التحدي النشط (الأقرب للإكمال)
   let best=null;
   for(const c of CHALLENGES){ if(!G.done[c.id]){ best=c; break; } }
   if(best) updateChallengeBar(best);
@@ -233,10 +217,11 @@ function checkChallenges(){
 
 function updateChallengeBar(c){
   const bar=$('challengeBar'), txt=$('challengeTxt');
-  if(!c){ bar.classList.remove('show'); return; }
-  bar.classList.add('show');
+  if(!c){ bar.style.display='none'; return; }
+  bar.style.display='flex';
   txt.textContent = c.txt + ' → ' + c.reward;
 }
+updateChallengeBar(CHALLENGES.find(c=>!G.done[c.id]));
 
 /* ===================== Three.js ===================== */
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -394,10 +379,10 @@ function boom(){if(!au)return;const t=au.currentTime,o=au.createOscillator(),g=a
 /* ===================== Game State ===================== */
 let st='menu',score=0,tl=60,nitro=100,combo=0,shake=0,inv=0,lap=1,tm=0,best=0,hc=0,toastT=0,Nn=0;
 let roundCount=0;
-let adUsesLeft=5; // 5 مرات إعلان +20 ثانية
+let adUsesLeft=5;
 try{best=+localStorage.getItem('tr3_best')||0}catch(e){}
 
-const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2'),dlBtn=$('dlBtn'),cornerAd=$('cornerAd');
+const ov=$('ov'),msg=$('msg'),go=$('go'),ad2=$('ad2'),dlBtn=$('dlBtn');
 let usedCont=false;
 
 function toast(t,d){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=d}
@@ -408,12 +393,6 @@ function place(){
 }
 
 dlBtn.onclick=()=>{ openDirectLink(); };
-
-cornerAd.onclick=()=>{
-  openDirectLink();
-  G.coins += 30; saveG(); renderGar();
-  toast('💎 +30 عملة!',1.5);
-};
 
 go.onclick=()=>{
   usedCont=false;
@@ -427,7 +406,6 @@ go.onclick=()=>{
   try{screen.orientation&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   snd();place();score=0;tl=60+5*G.up.time;nitro=100;combo=0;lap=1;inv=0;
   st='play';ov.className='h';$('hud').style.display='block';
-  cornerAd.style.display='flex';
   updateChallengeBar(CHALLENGES.find(c=>!G.done[c.id]));
 };
 
@@ -450,8 +428,7 @@ function over(){
   msg.innerHTML=`انتهى الوقت!<br>نقاطك: <b>${score|0}</b> • أفضل نتيجة: <b>${best}</b><br>🪙 ربحت +${earn} عملة`;
   go.textContent='إعادة السباق';
   ov.className='';
-  cornerAd.style.display='none';
-  $('challengeBar').classList.remove('show');
+  $('challengeBar').style.display='none';
   if(window.Vignette && Vignette.show) setTimeout(()=>{try{Vignette.show()}catch(e){}}, 300);
 }
 
@@ -506,7 +483,7 @@ function step(dt){
       const dx=a.pos.x-me.pos.x,dz=a.pos.z-me.pos.z,fx=Math.sin(me.h),fz=Math.cos(me.h),fw=dx*fx+dz*fz,lt=dx*-fz+dz*fx;
       if(Math.abs(fw)<4.4&&Math.abs(lt)<1.95&&inv<=0){
         if(me.shield>0){me.shield--; toast('🛡️ الدرع حماك!',1.5);}
-        else{ crashess++; }
+        else{ crashes++; }
         me.speed=Math.min(me.speed,a.sp*.5);shake=1;inv=1.2;combo=0;tl=Math.max(0,tl-2);
         me.pos.x-=-fz*Math.sign(lt)*.6;me.pos.z-=fx*Math.sign(lt)*.6;
         toast(me.shield>0?'':'تصادم! -2 ثانية',1);boom();$('fl').style.opacity=.5;
