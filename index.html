@@ -5,20 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- ✅ سكربت Rewarded Video SDK (Monetag) - الأعلى ربحاً -->
-<!-- استبدل ZONE بـ zone بتاعك -->
-<script src="https://libtl.com/sdk.js" data-zone="12541468" data-sdk="show_12541468"></script>
-
-<!-- ✅ Interstitial SDK (Monetag) -->
-<script src="https://libtl.com/sdk.js" data-zone="12541456" data-sdk="show_12541456"></script>
+<!-- ملاحظة: سكربتات الإعلانات أصبحت تُحمَّل من JS بعد تشغيل اللعبة (async) -->
 
 <style>
 :root{color-scheme:dark;--bg:#0b0618;--p:#ff2d95;--c:#00e5ff;--g:#ffd400;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;
   font-family:system-ui,Tahoma,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
   background:#0b0618;text-align:center;font-size:clamp(20px,5vw,30px);font-weight:800;padding:24px;line-height:1.8}
@@ -71,20 +67,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   box-shadow:0 0 18px rgba(0,229,255,.6);z-index:5;touch-action:none;cursor:pointer}
 .nos.on{transform:scale(.92);filter:brightness(1.3)}
 
-/* ===== شريط التحديات ===== */
+/* ===== شريط التحديات (مخفي افتراضياً، يظهر فقط أثناء اللعب) ===== */
 #challengeBar{position:fixed;bottom:calc(1vh + env(safe-area-inset-bottom,0px));
   left:50%;transform:translateX(-50%);z-index:30;
   background:rgba(11,6,24,.85);border:1.5px solid rgba(255,212,0,.5);
   border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;color:var(--g);
-  display:flex;align-items:center;gap:6px;white-space:nowrap;
+  display:none;align-items:center;gap:6px;white-space:nowrap;
   box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none}
 
 /* ===== القائمة الرئيسية ===== */
 #ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;
-  background:rgba(11,6,24,.78);text-align:center;padding:20px;overflow:auto}
+  align-items:center;justify-content:center;gap:10px;
+  background:rgba(11,6,24,.78);text-align:center;padding:18px;overflow:auto}
 #ov.h{display:none}
-h1{margin:0;font-size:clamp(40px,10vw,84px);font-style:italic;letter-spacing:2px;
+h1{margin:0;font-size:clamp(38px,9vw,78px);font-style:italic;letter-spacing:2px;
   background:linear-gradient(90deg,var(--p),#ffb300,var(--c));
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 18px rgba(255,45,149,.6))}
@@ -94,16 +90,19 @@ p{margin:0;opacity:.88;line-height:1.7}
 .cars button.s{border-color:#fff;box-shadow:0 0 14px #fff}
 .cr{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-6px}
 .crl{font-size:12px;letter-spacing:6px;opacity:.7;font-weight:700}
-.crn{font-size:clamp(22px,4.5vw,34px);font-weight:900;font-style:italic;letter-spacing:5px;
+.crn{font-size:clamp(20px,4vw,30px);font-weight:900;font-style:italic;letter-spacing:5px;
   background:linear-gradient(90deg,#fff,#ffd400,#ff2d95,#00e5ff,#fff);
   background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
   color:transparent;animation:shine 4s linear infinite}
-.cra{font-size:18px;font-weight:800;color:var(--g);text-shadow:0 0 12px rgba(255,212,0,.6);letter-spacing:2px}
+.cra{font-size:16px;font-weight:800;color:var(--g);text-shadow:0 0 12px rgba(255,212,0,.6);letter-spacing:2px}
 @keyframes shine{to{background-position:300% 0}}
+
+/* زر بدء السباق */
 #go{font:inherit;font-weight:800;font-size:22px;padding:14px 46px;border:0;border-radius:40px;
   color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);
-  box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer}
+  box-shadow:0 0 26px rgba(255,45,149,.65);cursor:pointer;position:relative;z-index:11}
 #go:active{transform:scale(.97)}
+
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .sbtn{font:inherit;font-weight:700;font-size:15px;padding:9px 20px;
   border:1px solid rgba(255,255,255,.35);border-radius:30px;color:#fff;
@@ -118,23 +117,22 @@ p{margin:0;opacity:.88;line-height:1.7}
   background:var(--g);color:#111;cursor:pointer}
 .gr button:disabled{opacity:.4;cursor:default}
 
-/* ===== Banner (أسفل القائمة الرئيسية) ===== */
-#bannerSlot{width:min(320px,90vw);height:50px;margin-top:8px;
-  background:rgba(0,0,0,.4);border-radius:10px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center}
+#bannerSlot{width:min(320px,90vw);height:50px;margin-top:6px;
+  background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:#888}
 
-/* ===== زر صندوق المكافآت اليومي ===== */
-#giftBtn{position:relative;font:inherit;font-weight:800;font-size:17px;
-  padding:12px 28px;border:0;border-radius:30px;
+/* زر صندوق المكافآت اليومي */
+#giftBtn{position:relative;font:inherit;font-weight:800;font-size:16px;
+  padding:12px 26px;border:0;border-radius:30px;
   background:linear-gradient(90deg,#ffd400,#ff9d00);color:#111;cursor:pointer;
   box-shadow:0 0 20px rgba(255,212,0,.55);animation:pulseGift 2s infinite}
-#giftBtn:disabled{animation:none;opacity:.5;cursor:default}
+#giftBtn:disabled{animation:none;opacity:.6;cursor:default;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
 @keyframes pulseGift{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #giftBtn .badge{position:absolute;top:-4px;right:-4px;
   background:#f22;color:#fff;font-size:12px;padding:2px 7px;border-radius:10px;
   font-weight:900;box-shadow:0 0 10px rgba(255,0,0,.7)}
 
-/* ===== صفحة "عن اللعبة" ===== */
+/* صفحة عن اللعبة */
 #about{position:fixed;inset:0;z-index:60;background:rgba(6,3,14,.97);
   display:none;flex-direction:column;align-items:center;justify-content:flex-start;
   padding:24px 18px;overflow:auto;text-align:center}
@@ -153,7 +151,7 @@ p{margin:0;opacity:.88;line-height:1.7}
   padding:10px 30px;border:0;border-radius:30px;
   background:linear-gradient(90deg,var(--c),var(--p));color:#fff;cursor:pointer}
 
-/* ===== مودال الإعلان الاختياري ===== */
+/* مودال الإعلان */
 #adModal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;padding:22px;text-align:center}
@@ -169,7 +167,7 @@ p{margin:0;opacity:.88;line-height:1.7}
   border:1px solid rgba(255,255,255,.3);border-radius:30px;
   background:transparent;color:#fff;cursor:pointer}
 
-/* ===== شاشة عدم الاتصال ===== */
+/* شاشة عدم الاتصال */
 #offline{position:fixed;inset:0;z-index:120;background:#0b0618;
   display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:16px;padding:30px;text-align:center}
@@ -178,12 +176,12 @@ p{margin:0;opacity:.88;line-height:1.7}
 #offline button{font:inherit;font-weight:800;font-size:17px;padding:12px 34px;
   border:0;border-radius:30px;color:#fff;background:linear-gradient(90deg,var(--p),#ff7a00);cursor:pointer}
 
-/* ===== شاشة نهاية السباق (مكافآت) ===== */
+/* شاشة نهاية السباق */
 #endScreen{position:fixed;inset:0;z-index:40;background:rgba(6,3,14,.94);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:12px;padding:20px;text-align:center;overflow:auto}
 #endScreen.show{display:flex}
-#endScreen h2{margin:0;font-size:clamp(28px,6vw,42px);color:var(--g)}
+#endScreen h2{margin:0;font-size:clamp(26px,6vw,40px);color:var(--g)}
 #endStats{font-size:17px;line-height:1.8;opacity:.95}
 #endRewards{display:flex;flex-direction:column;gap:10px;width:min(400px,92vw);margin-top:6px}
 .rewardBtn{font:inherit;font-weight:800;font-size:16px;padding:12px 20px;
@@ -197,6 +195,13 @@ p{margin:0;opacity:.88;line-height:1.7}
   border:1px solid rgba(255,255,255,.3)}
 .rewardBtn:disabled{opacity:.4;cursor:default}
 .rewardBtn .tag{background:rgba(0,0,0,.35);padding:2px 8px;border-radius:10px;font-size:12px}
+
+/* شاشة خطأ WebGL */
+#webglErr{position:fixed;inset:0;z-index:200;background:#0b0618;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:30px;text-align:center}
+#webglErr.show{display:flex}
+#webglErr h2{color:var(--p);margin:0}
 </style>
 </head>
 <body>
@@ -207,6 +212,11 @@ p{margin:0;opacity:.88;line-height:1.7}
   <h2>📡 لا يوجد اتصال بالإنترنت</h2>
   <p>اللعبة تحتاج اتصالاً بالإنترنت للتشغيل.<br>يرجى التحقق من الاتصال ثم المحاولة مرة أخرى.</p>
   <button onclick="location.reload()">🔄 إعادة المحاولة</button>
+</div>
+
+<div id="webglErr">
+  <h2>⚠️ تعذّر تشغيل الرسومات</h2>
+  <p>جهازك أو متصفحك لا يدعم WebGL.<br>جرّب متصفح Chrome أو حدّث المتصفح.</p>
 </div>
 
 <div id="fx"></div><div id="fl"></div>
@@ -238,7 +248,6 @@ p{margin:0;opacity:.88;line-height:1.7}
 </div>
 <div class="nos" data-k="N">NOS</div>
 
-<!-- ============ القائمة الرئيسية ============ -->
 <div id="ov">
   <h1>TURBO RUSH</h1>
   <div class="cr">
@@ -250,7 +259,6 @@ p{margin:0;opacity:.88;line-height:1.7}
   <div id="cn">🪙 0</div>
   <div class="cars" id="cs"></div>
 
-  <!-- 🎁 صندوق المكافآت اليومي (أهم مصدر ربح) -->
   <button id="giftBtn">
     🎁 صندوق المكافآت اليومي
     <span class="badge" id="giftBadge">جديد</span>
@@ -262,20 +270,17 @@ p{margin:0;opacity:.88;line-height:1.7}
     <button class="sbtn" id="aboutBtn">📖 عن اللعبة</button>
   </div>
 
-  <!-- 📺 Banner (في القائمة الرئيسية فقط) -->
-  <div id="bannerSlot"></div>
+  <div id="bannerSlot">📺 إعلان</div>
 
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
 
-<!-- ============ شاشة نهاية السباق ============ -->
 <div id="endScreen">
   <h2>🏁 انتهى السباق</h2>
   <div id="endStats"></div>
   <div id="endRewards"></div>
 </div>
 
-<!-- ============ صفحة "عن اللعبة" ============ -->
 <div id="about">
   <h2>📖 عن اللعبة</h2>
   <div class="card">
@@ -333,7 +338,6 @@ p{margin:0;opacity:.88;line-height:1.7}
   <button id="aboutClose">رجوع للقائمة</button>
 </div>
 
-<!-- ============ مودال الإعلان الاختياري ============ -->
 <div id="adModal">
   <h3 id="adTitle">🎁 مكافأة إعلانية</h3>
   <p id="adDesc">شاهد إعلاناً قصيراً لتحصل على المكافأة.</p>
@@ -346,38 +350,56 @@ p{margin:0;opacity:.88;line-height:1.7}
 
 <script>
 /* ============================================================
-   🛡️ 0) فحص الاتصال (اللعبة لا تعمل بدون إنترنت)
+   0) فحص الاتصال (ذكي)
    ============================================================ */
 const offlineEl = document.getElementById('offline');
-function checkOnline(){
-  const on = navigator.onLine;
-  offlineEl.classList.toggle('show', !on);
-  return on;
+let onlineNow = navigator.onLine;
+
+function showOffline(show){ offlineEl.classList.toggle('show', !!show); }
+
+// فحص حقيقي: يحاول تحميل صورة صغيرة، لو نجح = يوجد إنترنت
+function realCheckOnline(){
+  return new Promise(resolve=>{
+    const img = new Image();
+    const t = setTimeout(()=> resolve(false), 2500);
+    img.onload = ()=>{ clearTimeout(t); resolve(true); };
+    img.onerror = ()=>{ clearTimeout(t); resolve(false); };
+    img.src = 'https://www.google.com/favicon.ico?t=' + Date.now();
+  });
 }
-window.addEventListener('online',  ()=> offlineEl.classList.remove('show'));
-window.addEventListener('offline', ()=> offlineEl.classList.add('show'));
-checkOnline();
+
+realCheckOnline().then(ok=>{
+  onlineNow = ok;
+  showOffline(!ok);
+  if(ok){
+    // اللعبة تبدأ
+  }
+});
+
+window.addEventListener('online', ()=>{
+  onlineNow = true; showOffline(false);
+});
+window.addEventListener('offline', ()=>{
+  onlineNow = false; showOffline(true);
+});
 </script>
 
 <script>
 /* ============================================================
-   🎮 1) أدوات عامة
+   1) أدوات عامة
    ============================================================ */
 const $ = id => document.getElementById(id);
 const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const adiff = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
-const online = () => navigator.onLine;
+const online = () => navigator.onLine || onlineNow;
 
 /* ============================================================
-   📦 2) التخزين + العملات + الترقيات
+   2) التخزين + العملات
    ============================================================ */
 let G = {
   coins:0, up:{spd:0,nit:0,time:0},
   gift:'', done:{}, totalUpgrades:0,
-  giftUsed:false,     // صندوق المكافآت اليومي
-  lastAdShown:0,      // آخر مرة ظهر فيها Interstitial
-  racesPlayed:0,      // عدد السباقات
-  totalAdsWatched:0   // عدّاد للإحصائيات
+  giftUsed:false, lastAdShown:0, racesPlayed:0, totalAdsWatched:0
 };
 try{
   const x = JSON.parse(localStorage.getItem('tr3_g'));
@@ -385,85 +407,59 @@ try{
 }catch(e){}
 const saveG = () => { try{ localStorage.setItem('tr3_g', JSON.stringify(G)); }catch(e){} };
 
-// هدية يومية
 {
   const td = new Date().toDateString();
-  if(G.gift !== td){
-    G.gift = td;
-    G.giftUsed = false;   // يسمح بفتح الصندوق اليومي
-    saveG();
-  }
+  if(G.gift !== td){ G.gift = td; G.giftUsed = false; saveG(); }
 }
 
 const UPS = [['spd','⚡ سرعة قصوى'],['nit','🔵 نيترو أقوى'],['time','⏱ وقت إضافي']];
 const upCost = k => Math.round(150 * Math.pow(1.7, G.up[k]));
 
 /* ============================================================
-   📺 3) مدير الإعلانات (Ad Manager)
+   3) مدير الإعلانات
    ============================================================ */
 const AdManager = {
-  // حدود
-  INTERSTITIAL_EVERY_RACES: 3,     // كل 3 سباقات
-  INTERSTITIAL_COOLDOWN: 90_000,   // 90 ثانية
-  REWARDED_COOLDOWN: 10_000,       // 10 ثوانٍ بين كل rewarded وآخر
-  POPUNDER_COOLDOWN: 20 * 60_000,  // 20 دقيقة
-  POPUNDER_MIN_RACES: 5,           // بعد 5 سباقات على الأقل
+  INTERSTITIAL_EVERY_RACES: 3,
+  INTERSTITIAL_COOLDOWN: 90_000,
+  REWARDED_COOLDOWN: 10_000,
+  POPUNDER_COOLDOWN: 20 * 60_000,
+  POPUNDER_MIN_RACES: 5,
 
-  lastRewarded: 0,
-  lastInterstitial: 0,
-  lastPopunder: 0,
-  rewardedCallback: null,
+  lastRewarded: 0, lastInterstitial: 0, lastPopunder: 0,
 
-  // هل يسمح بإعلان Rewarded؟
   canRewarded(){
     return online() && (Date.now() - this.lastRewarded > this.REWARDED_COOLDOWN);
   },
-
-  // هل يسمح بإعلان Interstitial (بعد Game Over)؟
   canInterstitial(){
     if(!online()) return false;
     if(G.racesPlayed < this.INTERSTITIAL_EVERY_RACES) return false;
     if(G.racesPlayed % this.INTERSTITIAL_EVERY_RACES !== 0) return false;
     return (Date.now() - this.lastInterstitial > this.INTERSTITIAL_COOLDOWN);
   },
-
-  // هل يسمح بـ Popunder؟
   canPopunder(){
     if(!online()) return false;
     if(G.racesPlayed < this.POPUNDER_MIN_RACES) return false;
-    if(Math.random() > 0.5) return false;  // 50% فرصة فقط
+    if(Math.random() > 0.5) return false;
     return (Date.now() - this.lastPopunder > this.POPUNDER_COOLDOWN);
   },
 
-  // عرض Rewarded Video (SDK) — الأفضل ربحاً
   showRewarded(rewardName, onReward, onFail){
     this.lastRewarded = Date.now();
-    G.totalAdsWatched++;
-    saveG();
+    G.totalAdsWatched++; saveG();
 
-    // محاولة استخدام SDK
     if(typeof window.show_12541468 === 'function'){
       try{
-        window.show_12541468().then(()=>{
-          // شاهد الإعلان كامل
-          if(typeof onReward === 'function') onReward();
-        }).catch(()=>{
-          // فشل SDK → fallback مودال مخصص
-          this._fallbackModal(rewardName, onReward, onFail);
-        });
+        window.show_12541468().then(()=> onReward && onReward())
+          .catch(()=> this._fallbackModal(rewardName, onReward, onFail));
         return;
       }catch(e){}
     }
-    // fallback
     this._fallbackModal(rewardName, onReward, onFail);
   },
 
-  // مودال احتياطي (يعمل حتى بدون SDK)
   _fallbackModal(rewardName, onReward, onFail){
-    const modal = $('adModal'),
-          cntEl = $('adCount'),
-          openBtn = $('adOpenBtn'),
-          skipBtn = $('adSkipBtn');
+    const modal = $('adModal'), cntEl = $('adCount'),
+          openBtn = $('adOpenBtn'), skipBtn = $('adSkipBtn');
     $('adTitle').textContent = '🎁 مكافأة: ' + rewardName;
     $('adDesc').textContent = 'اضغط فتح الإعلان وانتظر 5 ثوانٍ لاستلام "' + rewardName + '".';
     cntEl.textContent = '5';
@@ -476,67 +472,69 @@ const AdManager = {
     skipBtn.onclick = ()=>{
       if(timer) clearInterval(timer);
       modal.classList.remove('show');
-      if(typeof onFail === 'function') onFail();
+      onFail && onFail();
     };
-
     openBtn.onclick = ()=>{
       if(started) return;
-      started = true;
-      openBtn.disabled = true;
-      const url = "https://uplcm.com/4/12541447";
-      try{ window.open(url, '_blank', 'noopener'); }catch(e){}
+      started = true; openBtn.disabled = true;
+      try{ window.open("https://uplcm.com/4/12541447", '_blank', 'noopener'); }catch(e){}
       timer = setInterval(()=>{
-        count--;
-        cntEl.textContent = count;
+        count--; cntEl.textContent = count;
         if(count <= 0){
           clearInterval(timer);
           modal.classList.remove('show');
-          if(typeof onReward === 'function') onReward();
+          onReward && onReward();
         }
       }, 1000);
     };
   },
 
-  // عرض Interstitial (بعد Game Over)
   showInterstitial(onComplete){
     this.lastInterstitial = Date.now();
-    G.totalAdsWatched++;
-    saveG();
-
+    G.totalAdsWatched++; saveG();
     if(typeof window.show_12541456 === 'function'){
       try{
-        window.show_12541456().then(()=>{
-          if(typeof onComplete === 'function') onComplete();
-        }).catch(()=>{
-          if(typeof onComplete === 'function') onComplete();
-        });
+        window.show_12541456().then(()=> onComplete && onComplete())
+          .catch(()=> onComplete && onComplete());
         return;
       }catch(e){}
     }
-    // لا يوجد SDK → نكمل بدون إعلان
-    if(typeof onComplete === 'function') onComplete();
+    onComplete && onComplete();
   },
 
-  // عرض Popunder (نادر جداً)
   showPopunder(){
     this.lastPopunder = Date.now();
-    G.totalAdsWatched++;
-    saveG();
-    try{
-      window.open("https://uplcm.com/4/12541447", "_blank", "noopener");
-    }catch(e){}
+    G.totalAdsWatched++; saveG();
+    try{ window.open("https://uplcm.com/4/12541447", '_blank', 'noopener'); }catch(e){}
   }
 };
 
-// اسمح للـ SDK بالتهيئة
+/* ============================================================
+   4) تحميل سكربتات Monetag بعد تشغيل اللعبة (آمن)
+   ============================================================ */
 window.addEventListener('load', ()=>{
-  if(typeof window.show_12541468 === 'function'){
-    try{ window.show_12541468().catch(()=>{}); }catch(e){}
-  }
+  setTimeout(()=>{
+    try{
+      const s = document.createElement('script');
+      s.src = 'https://libtl.com/sdk.js';
+      s.dataset.zone = '12541468';
+      s.dataset.sdk = 'show_12541468';
+      s.async = true;
+      document.head.appendChild(s);
+    }catch(e){}
+    try{
+      const s2 = document.createElement('script');
+      s2.src = 'https://libtl.com/sdk.js';
+      s2.dataset.zone = '12541456';
+      s2.dataset.sdk = 'show_12541456';
+      s2.async = true;
+      document.head.appendChild(s2);
+    }catch(e){}
+  }, 1500);
 });
 
 /* ============================================================
-   🏆 4) التحديات
+   5) التحديات
    ============================================================ */
 const CHALLENGES = [
   {id:'lap3',   txt:'3 لفات',                reward:'+100 🪙', check:()=>lap>=3},
@@ -573,15 +571,21 @@ function checkChallenges(){
 
 function updateChallengeBar(c){
   const bar = $('challengeBar'), txt = $('challengeTxt');
-  if(!c){ bar.style.display='none'; return; }
+  if(!c || st !== 'play'){ bar.style.display='none'; return; }
   bar.style.display = 'flex';
   txt.textContent = c.txt + ' → ' + c.reward;
 }
 
 /* ============================================================
-   🖥️ 5) Three.js — المشهد (نفس الكود السابق)
+   6) Three.js — إنشاء المشهد (مع فحص WebGL)
    ============================================================ */
-const R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+let R, scene, cam;
+try{
+  R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+}catch(e){
+  $('webglErr').classList.add('show');
+  throw e;
+}
 R.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
 R.setSize(innerWidth, innerHeight);
 R.shadowMap.enabled = true;
@@ -591,8 +595,8 @@ R.toneMappingExposure = 1.1;
 R.outputEncoding = THREE.sRGBEncoding;
 document.body.prepend(R.domElement);
 
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 4500);
+scene = new THREE.Scene();
+cam = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .3, 4500);
 addEventListener('resize', ()=>{
   R.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth/innerHeight;
@@ -774,7 +778,7 @@ for(let i=0;i<28;i++){
 }
 
 /* ============================================================
-   🚗 6) السيارة (نفس الكود)
+   7) السيارة
    ============================================================ */
 const gm = new THREE.MeshPhysicalMaterial({color:0x04070d, metalness:.9, roughness:.04, clearcoat:1});
 const dm = new THREE.MeshStandardMaterial({color:0x101010, metalness:.5, roughness:.4});
@@ -899,7 +903,7 @@ for(let i=0;i<26;i++){
 }
 
 /* ============================================================
-   🎮 7) الإدخال (نفس الكود)
+   8) الإدخال
    ============================================================ */
 const K = {};
 const km = {ArrowLeft:'L', a:'L', A:'L', ArrowRight:'R', d:'R', D:'R',
@@ -939,7 +943,7 @@ wh.addEventListener('pointerup', endDrag);
 wh.addEventListener('pointercancel', endDrag);
 
 /* ============================================================
-   🔊 8) الصوت
+   9) الصوت
    ============================================================ */
 let au, osc, gn;
 function snd(){
@@ -967,7 +971,7 @@ function boom(){
 }
 
 /* ============================================================
-   🏁 9) حالة اللعبة
+   10) حالة اللعبة
    ============================================================ */
 let st = 'menu';
 let score = 0, tl = 60, nitro = 100, combo = 0;
@@ -1026,7 +1030,7 @@ $('garBtn').onclick = ()=>{
 };
 
 /* ============================================================
-   🎁 10) صندوق المكافآت اليومي (Rewarded)
+   11) صندوق المكافآت اليومي
    ============================================================ */
 const giftBtn = $('giftBtn');
 const giftBadge = $('giftBadge');
@@ -1039,45 +1043,36 @@ function updateGiftBtn(){
   } else {
     giftBtn.disabled = false;
     giftBtn.innerHTML = '🎁 صندوق المكافآت اليومي <span class="badge" id="giftBadge">جديد</span>';
-    giftBadge.style.display = 'inline-block';
   }
 }
 updateGiftBtn();
 
 giftBtn.onclick = ()=>{
   if(G.giftUsed) return;
-
-  // مكافأة أساسية مجانية (بدون إعلان)
   const baseReward = 50 + Math.floor(Math.random()*150);
 
   AdManager.showRewarded(
     'مضاعفة صندوق اليوم (×3)',
     ()=>{
-      // شاهد الإعلان → ×3
       G.coins += baseReward * 3;
       G.giftUsed = true;
-      saveG();
-      renderGar();
-      updateGiftBtn();
+      saveG(); renderGar(); updateGiftBtn();
       toast('💎 +' + (baseReward*3) + ' عملة!', 2.5);
     },
     ()=>{
-      // تخطى → مكافأة عادية
       G.coins += baseReward;
       G.giftUsed = true;
-      saveG();
-      renderGar();
-      updateGiftBtn();
+      saveG(); renderGar(); updateGiftBtn();
       toast('🎁 +' + baseReward + ' عملة (بدون مضاعفة)', 2);
     }
   );
 };
 
 /* ============================================================
-   ▶️ 11) بدء / إنهاء السباق
+   12) بدء / إنهاء السباق
    ============================================================ */
 go.onclick = ()=>{
-  if(!online()){ offlineEl.classList.add('show'); return; }
+  if(!online()){ showOffline(true); return; }
   $('gar').style.display = 'none';
   try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
   try{ screen.orientation && screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
@@ -1103,7 +1098,6 @@ function over(){
   G.racesPlayed++;
   saveG();
 
-  // ⭐ حساب المكافأة الأساسية (بدون إعلان)
   const baseEarn = Math.floor(score/8) + lap*5;
   lastEarn = baseEarn;
   lastScore = score|0;
@@ -1114,12 +1108,10 @@ function over(){
     try{ localStorage.setItem('tr3_best', best); }catch(e){}
   }
 
-  // ⭐ منح المكافأة الأساسية فوراً (اللاعب مش محروم)
   G.coins += baseEarn;
   saveG();
   renderGar();
 
-  // ⭐ عرض Interstitial بعد Game Over (لو مسموح)
   if(AdManager.canInterstitial()){
     AdManager.showInterstitial(()=> showEndScreen());
   } else {
@@ -1127,10 +1119,6 @@ function over(){
   }
 }
 
-/**
- * شاشة نهاية السباق: تعرض المكافآت الاختيارية (Rewarded)
- * + خيار متابعة عادي 100%
- */
 function showEndScreen(){
   $('hud').style.display = 'none';
   $('challengeBar').style.display = 'none';
@@ -1143,7 +1131,6 @@ function showEndScreen(){
 
   endRewards.innerHTML = '';
 
-  // 🎁 خيار 1: مضاعفة العملات (Rewarded - اختياري)
   if(AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn primary';
@@ -1153,24 +1140,17 @@ function showEndScreen(){
       AdManager.showRewarded(
         'مضاعفة عملات السباق',
         ()=>{
-          // شاهد الإعلان → يضاف ضعف المكافأة
           G.coins += lastEarn;
-          saveG();
-          renderGar();
-          btn.remove();
+          saveG(); renderGar(); btn.remove();
           endStats.innerHTML += `<br>🎉 <b style="color:#ffd400">+${lastEarn} عملة إضافية!</b>`;
           toast('🎉 تمت المضاعفة!', 1.5);
         },
-        ()=>{
-          btn.disabled = false;
-          toast('تم تخطي الإعلان', 1);
-        }
+        ()=>{ btn.disabled = false; toast('تم تخطي الإعلان', 1); }
       );
     };
     endRewards.appendChild(btn);
   }
 
-  // 🛡️ خيار 2: درع (Rewarded - اختياري)
   if(AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn secondary';
@@ -1181,20 +1161,16 @@ function showEndScreen(){
         'درع واقٍ',
         ()=>{
           me.shield = (me.shield||0) + 1;
-          saveG();
-          btn.remove();
+          saveG(); btn.remove();
           endStats.innerHTML += `<br>🛡️ <b style="color:#00e5ff">+1 درع!</b>`;
           toast('🛡️ حصلت على درع!', 1.5);
         },
-        ()=>{
-          btn.disabled = false;
-        }
+        ()=>{ btn.disabled = false; }
       );
     };
     endRewards.appendChild(btn);
   }
 
-  // ⏱️ خيار 3: +20 ثانية (Rewarded - اختياري) - بس لو اللاعب يبغى يكمل
   if(AdManager.canRewarded()){
     const btn = document.createElement('button');
     btn.className = 'rewardBtn secondary';
@@ -1211,15 +1187,12 @@ function showEndScreen(){
           updateChallengeBar(CHALLENGES.find(c => !G.done[c.id]));
           toast('⏱ +20 ثانية!', 1.5);
         },
-        ()=>{
-          btn.disabled = false;
-        }
+        ()=>{ btn.disabled = false; }
       );
     };
     endRewards.appendChild(btn);
   }
 
-  // ▶️ خيار 4: إعادة السباق (بدون إعلان)
   const btnReplay = document.createElement('button');
   btnReplay.className = 'rewardBtn plain';
   btnReplay.innerHTML = '🔄 العب مرة أخرى';
@@ -1229,7 +1202,6 @@ function showEndScreen(){
   };
   endRewards.appendChild(btnReplay);
 
-  // 🏠 خيار 5: القائمة الرئيسية
   const btnHome = document.createElement('button');
   btnHome.className = 'rewardBtn plain';
   btnHome.innerHTML = '🏠 القائمة الرئيسية';
@@ -1249,7 +1221,7 @@ function showEndScreen(){
 }
 
 /* ============================================================
-   ⚙️ 12) حلقة اللعب (نفس الكود)
+   13) حلقة اللعب
    ============================================================ */
 function step(dt){
   tm += dt;
@@ -1430,24 +1402,21 @@ function step(dt){
 }
 
 /* ============================================================
-   📖 13) صفحة "عن اللعبة"
+   14) صفحة "عن اللعبة" + بدء التشغيل
    ============================================================ */
 const aboutEl = $('about');
 $('aboutBtn').onclick = ()=>{ aboutEl.classList.add('show'); };
 $('aboutClose').onclick = ()=>{ aboutEl.classList.remove('show'); };
 
-/* ============================================================
-   🚀 14) بدء التشغيل
-   ============================================================ */
 place();
 renderGar();
-updateChallengeBar(CHALLENGES.find(c => !G.done[c.id]));
+updateChallengeBar(null);   // مخفي في القائمة
 
 let lt = performance.now();
 function loop(t){
   const dt = Math.min(.05, (t - lt)/1000);
   lt = t;
-  if(navigator.onLine){
+  if(online()){
     step(dt);
     R.render(scene, cam);
   }
@@ -1455,8 +1424,8 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 
-window.addEventListener('offline', ()=> offlineEl.classList.add('show'));
-window.addEventListener('online',  ()=> offlineEl.classList.remove('show'));
+window.addEventListener('offline', ()=> showOffline(true));
+window.addEventListener('online',  ()=> showOffline(false));
 </script>
 </body>
 </html>
