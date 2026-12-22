@@ -5,16 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تيربو راش 3D | Turbo Rush</title>
 
-<!-- 1) Vignette Banner الحقيقي (Zone 12541451) -->
+<!-- 1) Vignette Banner -->
 <script>(function(s){s.dataset.zone='12541451',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-
-<!-- 2) Popunder الحقيقي (Zone 12541456) -->
+<!-- 2) Popunder -->
 <script>(function(s){s.dataset.zone='12541456',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-
-<!-- 3) In-Page Push الحقيقي في الزاوية (Zone 12541468) -->
+<!-- 3) In-Page Push -->
 <script>(function(s){s.dataset.zone='12541468',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-
-<!-- 4) Push Notifications الحقيقي (Zone 12541462) -->
+<!-- 4) Push Notifications -->
 <script src="https://5gvci.com/act/files/tag.min.js?z=12541462" data-cfasync="false" async></script>
 <script>
 if('serviceWorker' in navigator){
@@ -41,7 +38,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fx{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 30px rgba(0,229,255,.55);opacity:0;transition:opacity .2s;z-index:3}
 #fl{position:fixed;inset:0;pointer-events:none;background:#f22;opacity:0;z-index:3}
 
-/* العجلة والبدالات */
 #wh{position:fixed;right:3vw;bottom:3vh;width:min(34vh,300px);height:min(34vh,300px);z-index:5;cursor:grab;touch-action:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.65));will-change:transform}
 #wh svg{width:100%;height:100%;display:block}
 #pd{position:fixed;left:3vw;bottom:3vh;display:flex;align-items:flex-end;gap:2.2vw;z-index:5}
@@ -53,12 +49,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nos{position:fixed;left:calc(3vw + min(13vh,110px) + 2.2vw + min(7.5vh,64px) - 33px);bottom:calc(3vh + min(30vh,220px) + 16px);width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8cf6ff,#1464b0 70%);border:3px solid #dff;color:#fff;font:900 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(0,229,255,.6);z-index:5;touch-action:none;cursor:pointer}
 .nos.on{transform:scale(.92);filter:brightness(1.3)}
 
-/* شريط التحديات */
+/* إعلان صغير آمن في الركن العلوي الأيسر */
+#safeAdBox{
+  position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:10px;z-index:35;
+  width:110px;height:60px;border-radius:10px;overflow:hidden;
+  background:rgba(11,6,24,.7);border:1px solid rgba(255,212,0,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#ffd400;text-align:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+}
+#safeAdBox span{pointer-events:none}
+
 #challengeBar{
   position:fixed;bottom:calc(1vh + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
   z-index:30;background:rgba(11,6,24,.85);border:1.5px solid rgba(255,212,0,.5);
-  border-radius:20px;padding:6px 16px;font-weight:800;font-size:13px;color:#ffd400;
-  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  border-radius:20px;padding:5px 14px;font-weight:800;font-size:12px;color:#ffd400;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
   box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none;
 }
 
@@ -81,6 +87,21 @@ p{margin:0;opacity:.88;line-height:1.7}
 .gr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .gr button{font:inherit;font-weight:800;padding:8px 16px;border:0;border-radius:20px;background:#ffd400;color:#111;cursor:pointer}
 .gr button:disabled{opacity:.4;cursor:default}
+
+/* مودال التحقق من الإعلان */
+#adVerifyModal{
+  position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;
+}
+#adVerifyModal.show{display:flex}
+#adVerifyModal h3{margin:0;font-size:22px;color:#ffd400}
+#adVerifyModal p{margin:0;font-size:15px;opacity:.9;max-width:340px}
+#adVerifyCount{font-size:48px;font-weight:900;color:#00e5ff;line-height:1}
+#adVerifyBtn{
+  font:inherit;font-weight:800;font-size:16px;padding:10px 28px;border:0;border-radius:30px;
+  background:linear-gradient(90deg,#00e5ff,#ff2d95);color:#fff;cursor:pointer;
+}
+#adVerifyBtn:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -95,6 +116,9 @@ p{margin:0;opacity:.88;line-height:1.7}
   <div id="sc"><small>النقاط</small><b id="s">0</b><span id="cb"></span></div>
 </div>
 <div id="toast"></div>
+
+<!-- إعلان صغير آمن في الركن -->
+<div id="safeAdBox"><span>💎 إعلان</span></div>
 
 <!-- شريط التحديات -->
 <div id="challengeBar">🏆 <span id="challengeTxt">ابدأ التحديات!</span></div>
@@ -136,23 +160,58 @@ p{margin:0;opacity:.88;line-height:1.7}
   <p style="font-size:13px">كيبورد: الأسهم أو A/D للتوجيه • W بنزين • S فرامل • Shift نيترو</p>
 </div>
 
+<!-- مودال التحقق من الإعلان -->
+<div id="adVerifyModal">
+  <h3>⏳ تحقق من مشاهدة الإعلان</h3>
+  <p>اضغط على زر الإعلان، ثم انتظر 5 ثوانٍ داخل صفحة الإعلان قبل العودة لاستلام الجائزة.</p>
+  <div id="adVerifyCount">5</div>
+  <button id="adVerifyBtn" disabled>افتح الإعلان وانتظر 5 ثوانٍ</button>
+</div>
+
 <script>
-/* ===================== الإعلانات ===================== */
+/* ===================== الإعلانات والتحقق ===================== */
 const DIRECT_LINK = "https://uplcm.com/4/12541447";
-const AD_COOLDOWN = 20000;
+const AD_COOLDOWN = 15000;
 let lastAdTime = 0;
 function canShowAd(){ return Date.now() - lastAdTime > AD_COOLDOWN; }
 function openDirectLink(){ 
-  if(!canShowAd()) return; 
+  if(!canShowAd()) return false; 
   lastAdTime = Date.now(); 
-  try{ window.open(DIRECT_LINK, "_blank", "noopener"); }catch(e){} 
+  try{ window.open(DIRECT_LINK, "_blank", "noopener"); return true; }catch(e){ return false; }
+}
+
+// نظام التحقق: يطلب فتح الرابط والبقاء 5 ثوانٍ
+function verifyAdReward(onReward){
+  const modal=$('adVerifyModal'), countEl=$('adVerifyCount'), btn=$('adVerifyBtn');
+  modal.classList.add('show');
+  let count=5, started=false, timer=null;
+  countEl.textContent=count;
+  btn.disabled=false;
+  btn.textContent='افتح الإعلان وانتظر 5 ثوانٍ';
+
+  btn.onclick=()=>{
+    if(started) return;
+    started=true;
+    btn.disabled=true;
+    openDirectLink();
+    // نبدأ العد بمجرد فتح الإعلان
+    timer=setInterval(()=>{
+      count--;
+      countEl.textContent=count;
+      if(count<=0){
+        clearInterval(timer);
+        modal.classList.remove('show');
+        onReward && onReward();
+      }
+    },1000);
+  };
 }
 
 /* ===================== العملات والترقيات ===================== */
-let G={coins:0,up:{spd:0,nit:0,time:0},gift:'',done:{}};
+let G={coins:0,up:{spd:0,nit:0,time:0},gift:'',done:{}, totalUpgrades:0};
 try{
   const x=JSON.parse(localStorage.getItem('tr3_g'));
-  if(x&&x.up){ G=x; G.done=G.done||{}; }
+  if(x&&x.up){ G=x; G.done=G.done||{}; G.totalUpgrades=G.totalUpgrades||0; }
 }catch(e){}
 const saveG=()=>{try{localStorage.setItem('tr3_g',JSON.stringify(G))}catch(e){}};
 {const td=new Date().toDateString(); if(G.gift!==td){ G.gift=td; G.coins+=50; saveG(); }}
@@ -170,14 +229,26 @@ function renderGar(){
     const b=document.createElement('button');
     b.textContent=full?'أقصى مستوى':upCost(k)+' 🪙';
     b.disabled=full||G.coins<upCost(k);
-    b.onclick=()=>{if(!full&&G.coins>=upCost(k)){G.coins-=upCost(k);G.up[k]++;saveG();renderGar()}};
+    b.onclick=()=>{
+      if(full||G.coins<upCost(k)) return;
+      const doUpgrade=()=>{
+        G.coins-=upCost(k);G.up[k]++;G.totalUpgrades++;saveG();renderGar();
+        toast('تم التطوير! ✅',1.2);
+      };
+      // كل 3 تطويرات: يطلب إعلان مع تحقق 5 ثوانٍ
+      if((G.totalUpgrades+1)%3===0){
+        verifyAdReward(doUpgrade);
+      } else {
+        doUpgrade();
+      }
+    };
     r.append(t,b);el.appendChild(r);
   });
 }
 $('garBtn').onclick=()=>{const g=$('gar');g.style.display=g.style.display==='flex'?'none':'flex';renderGar()};
 renderGar();
 
-/* ===================== نظام التحديات ===================== */
+/* ===================== التحديات ===================== */
 const CHALLENGES = [
   {id:'lap6',  txt:'6 لفات متتالية',        reward:'+200 🪙 + درع', check:()=>lap>=6},
   {id:'pass8', txt:'تخطي 8 عربيات',         reward:'+300 🪙',       check:()=>passTotal>=8},
@@ -200,21 +271,18 @@ function checkChallenges(){
     if(G.done[c.id]) continue;
     if(c.check()){
       G.done[c.id]=true;
-      saveG();
       G.coins += parseInt(c.reward.match(/\d+/)?.[0]||0);
       if(c.reward.includes('درع')) me.shield=(me.shield||0)+1;
       if(c.reward.includes('ثانية')) tl += 20;
       saveG();
       toast('🏆 تحدٍ مكتمل: '+c.txt+' → '+c.reward, 2.5);
       renderGar();
-      updateChallengeBar(c);
     }
   }
   let best=null;
   for(const c of CHALLENGES){ if(!G.done[c.id]){ best=c; break; } }
   if(best) updateChallengeBar(best);
 }
-
 function updateChallengeBar(c){
   const bar=$('challengeBar'), txt=$('challengeTxt');
   if(!c){ bar.style.display='none'; return; }
@@ -394,6 +462,16 @@ function place(){
 
 dlBtn.onclick=()=>{ openDirectLink(); };
 
+// إعلان صغير آمن: بمزاج اللاعب، يفتح Direct Link ويعطي 30 عملة
+$('safeAdBox').onclick=()=>{
+  if(openDirectLink()){
+    G.coins += 30; saveG(); renderGar();
+    toast('💎 +30 عملة!',1.5);
+  } else {
+    toast('استنى شوية!',1.2);
+  }
+};
+
 go.onclick=()=>{
   usedCont=false;
   ad2.style.display='inline-block';
@@ -407,17 +485,27 @@ go.onclick=()=>{
   snd();place();score=0;tl=60+5*G.up.time;nitro=100;combo=0;lap=1;inv=0;
   st='play';ov.className='h';$('hud').style.display='block';
   updateChallengeBar(CHALLENGES.find(c=>!G.done[c.id]));
+
+  // إعلان Vignette كل 3 جيم عند الضغط على "ابدأ السباق"
+  if(roundCount%3===0 && canShowAd()){
+    lastAdTime=Date.now();
+    if(window.Vignette && Vignette.show) setTimeout(()=>{try{Vignette.show()}catch(e){}}, 400);
+  }
 };
 
+// زر +20 ثانية: يطلب مشاهدة 5 ثوانٍ قبل منح الوقت
 ad2.onclick=()=>{
   if(adUsesLeft<=0) return;
-  ad20Count++;
-  adUsesLeft--;
-  if(adUsesLeft<=0){ ad2.disabled=true; ad2.textContent='انتهت المحاولات'; }
-  else { ad2.textContent='🎁 كمّل +20 ثانية ('+adUsesLeft+')'; }
-  openDirectLink();
-  tl += 20; inv=2; combo=0;
-  toast('كمّل! +20 ثانية',1.5);
+  verifyAdReward(()=>{
+    ad20Count++;
+    adUsesLeft--;
+    ad2.textContent = adUsesLeft>0 ? '🎁 كمّل +20 ثانية ('+adUsesLeft+')' : 'انتهت المحاولات';
+    if(adUsesLeft<=0) ad2.disabled=true;
+    tl += 20; inv=2; combo=0;
+    st='play';ov.className='h';ad2.style.display='none';
+    toast('كمّل! +20 ثانية',1.5);
+    checkChallenges();
+  });
 };
 
 function over(){
@@ -429,7 +517,6 @@ function over(){
   go.textContent='إعادة السباق';
   ov.className='';
   $('challengeBar').style.display='none';
-  if(window.Vignette && Vignette.show) setTimeout(()=>{try{Vignette.show()}catch(e){}}, 300);
 }
 
 const adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
