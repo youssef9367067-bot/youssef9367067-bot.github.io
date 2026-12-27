@@ -553,72 +553,156 @@ const SPOS=[{n:'بدون',l:1,t:0,v:0x404040},{n:'عادي',l:1,t:1,v:0x505050},
 const NEON=[{n:'بدون',l:1,v:0},{n:'سماوي',l:3,v:0x27e3ff},{n:'وردي',l:5,v:0xff2d95},{n:'أخضر',l:6,v:0x3dff8a},{n:'بنفسجي',l:8,v:0x9b5cff}];
 const HEADS=[{n:'أبيض',v:0xfff2d0,l:1},{n:'أزرق',v:0x9fd0ff,l:2},{n:'أصفر',v:0xffd34d,l:4},{n:'أحمر',v:0xff6a6a,l:7}];
 const TINTS=[{n:'خفيف',c:0x1a2634,l:1},{n:'غامق',c:0x04070d,l:2},{n:'أزرق',c:0x0d2a55,l:5},{n:'نحاسي',c:0x3a2210,l:8}];
-const dm=new THREE.MeshStandardMaterial({color:0x101010,metalness:.5,roughness:.4}),dk=new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.5,metalness:.4});
-const tmat=new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.9}),rmat0=new THREE.MeshStandardMaterial({color:0xcfd4dc,metalness:1,roughness:.2});
+const dm=new THREE.MeshStandardMaterial({color:0x101010,metalness:.55,roughness:.38}),dk=new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.45,metalness:.45});
+const tmat=new THREE.MeshStandardMaterial({color:0x1a1a1c,roughness:.95,metalness:.05}); /* إطار رمادي غامق مش أسود خالص */
+const tmatSide=new THREE.MeshStandardMaterial({color:0x2e2e32,roughness:.8}); /* جدار الإطار */
+const rmat0=new THREE.MeshStandardMaterial({color:0xcfd4dc,metalness:1,roughness:.15,envMapIntensity:1.4});
 
 function mk(md,o){
   const bi=MD.indexOf(md),g=new THREE.Group(),body=new THREE.Group();g.add(body);
   const F=FIN[o.fin||0],bc=new THREE.Color(o.color);if(F.chrome)bc.lerp(new THREE.Color(0xffffff),.65);
-  const bm=new THREE.Mesh(geo('b'+bi,()=>prof(md.b,{depth:md.w,bevelEnabled:true,bevelThickness:.11,bevelSize:.12,bevelSegments:5,curveSegments:12}).translate(-md.len/2,0,-md.w/2)),
-    new THREE.MeshPhysicalMaterial({color:bc,metalness:F.m,roughness:F.r,clearcoat:F.cc,clearcoatRoughness:.03,envMapIntensity:1.15}));
+  const bm=new THREE.Mesh(geo('b'+bi,()=>prof(md.b,{depth:md.w,bevelEnabled:true,bevelThickness:.10,bevelSize:.11,bevelSegments:6,curveSegments:14}).translate(-md.len/2,0,-md.w/2)),
+    new THREE.MeshPhysicalMaterial({color:bc,metalness:F.m,roughness:F.r,clearcoat:F.cc,clearcoatRoughness:.025,envMapIntensity:1.25}));
   bm.rotation.y=-Math.PI/2;bm.castShadow=true;body.add(bm);
-  const cg=new THREE.Mesh(geo('g'+bi,()=>prof(md.g,{depth:md.w+.35,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:3,curveSegments:10}).translate(-md.len/2,0,-(md.w+.35)/2)),
-    new THREE.MeshPhysicalMaterial({color:o.tint,metalness:.9,roughness:.04,clearcoat:1,clearcoatRoughness:.01,transmission:0.22,thickness:.5,envMapIntensity:1.8,transparent:true,opacity:.92}));
-  cg.rotation.y=-Math.PI/2;body.add(cg);
-  /* زجاج خلفي منحني أكثر واقعية */
-  const rw=new THREE.Mesh(new THREE.PlaneGeometry(md.w*0.85,.55),new THREE.MeshPhysicalMaterial({color:0x0a1520,metalness:.95,roughness:.03,clearcoat:1,transmission:0.35,thickness:.4,envMapIntensity:2.0,transparent:true,opacity:.85}));
-  rw.position.set(0,md.sy*.88,-md.len/2+.12);rw.rotation.x=-.42;body.add(rw);
-  const z0=-(md.len/2-.1),k=md.w/1.7;
+
+  /* ========== زجاج أمامي (الويندشيلد) واضح ومرئي ========== */
+  const glassMat=new THREE.MeshPhysicalMaterial({
+    color:o.tint||0x1a2634, metalness:.75, roughness:.05, clearcoat:1, clearcoatRoughness:.02,
+    transmission:0.18, thickness:.6, envMapIntensity:2.2, transparent:true, opacity:.88
+  });
+  const cg=new THREE.Mesh(geo('g'+bi,()=>prof(md.g,{depth:md.w+.28,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2,curveSegments:8}).translate(-md.len/2,0,-(md.w+.28)/2)), glassMat);
+  cg.rotation.y=-Math.PI/2; body.add(cg);
+
+  /* إطار الزجاج الأمامي (A-pillar frame) عشان يبان شكل القزاز */
+  const frameMat=new THREE.MeshStandardMaterial({color:0x111114,metalness:.6,roughness:.4});
+  const gMinX=Math.min(...md.g.map(p=>p[0])), gMaxX=Math.max(...md.g.map(p=>p[0]));
+  const gMinY=Math.min(...md.g.map(p=>p[1])), gMaxY=Math.max(...md.g.map(p=>p[1]));
+  /* أعمدة جانبية للزجاج */
+  for(const side of[-1,1]){
+    const pillar=new THREE.Mesh(new THREE.BoxGeometry(.06, (gMaxY-gMinY)+.08, .08), frameMat);
+    pillar.position.set(side*(md.w/2+.02), (gMinY+gMaxY)/2, (gMinX+gMaxX)/2 - md.len/2);
+    body.add(pillar);
+  }
+
+  /* ========== زجاج خلفي واضح ========== */
+  const rearGlassMat=new THREE.MeshPhysicalMaterial({
+    color:0x0c1824, metalness:.8, roughness:.04, clearcoat:1, clearcoatRoughness:.02,
+    transmission:0.25, thickness:.5, envMapIntensity:2.0, transparent:true, opacity:.82
+  });
+  const rw=new THREE.Mesh(new THREE.BoxGeometry(md.w*0.78, .48, .06), rearGlassMat);
+  rw.position.set(0, md.sy*.82, -md.len/2 + .22);
+  rw.rotation.x = -.38;
+  body.add(rw);
+  /* إطار الزجاج الخلفي */
+  const rearFrame=new THREE.Mesh(new THREE.BoxGeometry(md.w*0.82, .52, .04), frameMat);
+  rearFrame.position.set(0, md.sy*.82, -md.len/2 + .20);
+  rearFrame.rotation.x = -.38;
+  body.add(rearFrame);
+
+  /* نوافذ جانبية (Side windows) عشان العربيه تبان حقيقية */
+  const sideGlassMat=new THREE.MeshPhysicalMaterial({
+    color:o.tint||0x1a2634, metalness:.7, roughness:.06, clearcoat:1,
+    transmission:0.15, thickness:.4, envMapIntensity:1.6, transparent:true, opacity:.8
+  });
+  for(const side of[-1,1]){
+    const sw=new THREE.Mesh(new THREE.BoxGeometry(.04, .38, md.len*0.38), sideGlassMat);
+    sw.position.set(side*(md.w/2+.01), gMinY + .22, (gMinX+gMaxX)/2 - md.len/2 + .15);
+    body.add(sw);
+  }
+
+  const z0=-(md.len/2-.1), k=md.w/1.7;
   if(o.spo===1||o.spo===2){const hi=o.spo===2,ph=hi?.55:.3,wy=md.sy+(hi?.35:0);
     const wing=new THREE.Mesh(geo('sw'+o.spo+bi,()=>new THREE.BoxGeometry(md.w*(hi?1.1:1.02),hi?.06:.05,hi?.55:.45)),dm);wing.position.set(0,wy,z0);wing.castShadow=true;body.add(wing);
     for(const x of[-.6,.6]){const p=new THREE.Mesh(geo('sp'+o.spo,()=>new THREE.BoxGeometry(.06,ph,.12)),dm);p.position.set(x*k,wy-ph/2-.01,z0-.07);body.add(p)}}
   else if(o.spo===3){const d=new THREE.Mesh(geo('sd'+bi,()=>new THREE.BoxGeometry(md.w*.96,.1,.5)),dm);d.position.set(0,md.sy-.04,z0);d.rotation.x=.28;body.add(d)}
-  const tl=new THREE.MeshStandardMaterial({color:0x300008,emissive:0xff0020,emissiveIntensity:1.8}),hl=new THREE.MeshStandardMaterial({color:0xffffff,emissive:o.head,emissiveIntensity:2.6});
-  for(const x of[-.65,.65]){
-    /* أضواء خلفية أوسع وأكثر إشراقاً */
-    const a=new THREE.Mesh(geo('tl'+bi,()=>new THREE.BoxGeometry(.62*k,.12,.07)),tl);a.position.set(x*k,md.ty,-(md.len/2+.18));body.add(a);
-    /* أضواء أمامية أنظف مع شكل أفضل */
-    const b=new THREE.Mesh(geo('hl'+bi,()=>new THREE.BoxGeometry(.52*k,.11,.08)),hl);b.position.set(x*k,md.hy,md.len/2+.17);body.add(b);
+
+  /* ========== وش العربية (Front Face) واضح ومميز ========== */
+  const tl=new THREE.MeshStandardMaterial({color:0x280008,emissive:0xff1020,emissiveIntensity:2.2});
+  const hl=new THREE.MeshStandardMaterial({color:0xfffff5,emissive:o.head||0xfff2d0,emissiveIntensity:3.2});
+  const hlGlass=new THREE.MeshPhysicalMaterial({color:0xeeeeff,metalness:.3,roughness:.1,transmission:0.4,transparent:true,opacity:.7,emissive:o.head||0xfff2d0,emissiveIntensity:1.5});
+
+  for(const x of[-.68,.68]){
+    /* أضواء خلفية طويلة ومضيئة */
+    const a=new THREE.Mesh(geo('tl'+bi,()=>new THREE.BoxGeometry(.58*k,.13,.08)),tl);
+    a.position.set(x*k, md.ty, -(md.len/2+.19)); body.add(a);
   }
-  g.userData.tl=tl;g.userData.w=[];
-  /* عجلات محسّنة: إطار + رِم متعدد الأشعة + مركز + صواميل */
-  const wgm=geo('wg'+md.wr,()=>new THREE.CylinderGeometry(md.wr,md.wr,.32,28).rotateZ(Math.PI/2));
-  const rgmOuter=geo('rgO'+md.wr,()=>new THREE.CylinderGeometry(md.wr*.68,md.wr*.68,.22,20).rotateZ(Math.PI/2));
-  const rgmInner=geo('rgI'+md.wr,()=>new THREE.CylinderGeometry(md.wr*.28,md.wr*.28,.26,12).rotateZ(Math.PI/2));
-  const spokeG=geo('spk'+md.wr,()=>new THREE.BoxGeometry(.055,.04,md.wr*.55));
-  const boltG=geo('bolt'+md.wr,()=>new THREE.CylinderGeometry(.018,.018,.08,8).rotateZ(Math.PI/2));
-  const rm=o.rim===undefined?rmat0:new THREE.MeshStandardMaterial({color:o.rim,metalness:1,roughness:.15,envMapIntensity:1.2});
-  const rimDark=new THREE.MeshStandardMaterial({color:0x111114,metalness:.8,roughness:.35});
+  for(const x of[-.62,.62]){
+    /* عدسات الأضواء الأمامية (الشكل المميز لوش العربية) */
+    const lens=new THREE.Mesh(geo('hlg'+bi,()=>new THREE.BoxGeometry(.48*k,.14,.09)), hlGlass);
+    lens.position.set(x*k, md.hy, md.len/2+.18); body.add(lens);
+    /* مصدر الإضاءة خلف العدسة */
+    const bulb=new THREE.Mesh(geo('hl'+bi,()=>new THREE.BoxGeometry(.38*k,.09,.04)), hl);
+    bulb.position.set(x*k, md.hy, md.len/2+.14); body.add(bulb);
+  }
+
+  /* شبكة أمامية كبيرة ومميزة (الجزء الأهم في وش العربية) */
+  const grille=new THREE.Mesh(geo('gr'+bi,()=>new THREE.BoxGeometry(1.35*k, .28, .07)), dk);
+  grille.position.set(0, md.hy - .12, md.len/2 + .17); body.add(grille);
+  /* خطوط الشبكة */
+  const grilleChrome=new THREE.MeshStandardMaterial({color:0x888890,metalness:.95,roughness:.2});
+  for(let i=-2;i<=2;i++){
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(1.2*k, .025, .02), grilleChrome);
+    bar.position.set(0, md.hy - .12 + i*0.045, md.len/2 + .205);
+    body.add(bar);
+  }
+
+  /* bumper أمامي سفلي عريض */
+  const frontBumper=new THREE.Mesh(geo('spl'+bi,()=>new THREE.BoxGeometry(md.w*1.25, .09, .48)), dk);
+  frontBumper.position.set(0, .26, md.len/2 + .10); body.add(frontBumper);
+  /* فتحات هواء سفلية */
+  for(const x of[-.45,.45]){
+    const intake=new THREE.Mesh(new THREE.BoxGeometry(.35, .08, .06), new THREE.MeshStandardMaterial({color:0x050508,metalness:.3,roughness:.7}));
+    intake.position.set(x, .22, md.len/2 + .32); body.add(intake);
+  }
+
+  /* ديفيوزر خلفي */
+  const df=new THREE.Mesh(geo('df'+bi,()=>new THREE.BoxGeometry(md.w*1.18, .15, .45)), dk);
+  df.position.set(0, .30, -(md.len/2 + .10)); body.add(df);
+
+  g.userData.tl=tl; g.userData.w=[];
+
+  /* ========== عجلات حقيقية: إطار + جدار + رِم واضح + أشعة ========== */
+  const tireW = .38; /* عرض الإطار أكبر */
+  const wgm=geo('wg'+md.wr,()=>new THREE.CylinderGeometry(md.wr, md.wr, tireW, 32).rotateZ(Math.PI/2));
+  const sidewallG=geo('swall'+md.wr,()=>new THREE.CylinderGeometry(md.wr*1.02, md.wr*0.98, .06, 28).rotateZ(Math.PI/2));
+  const rgmOuter=geo('rgO'+md.wr,()=>new THREE.CylinderGeometry(md.wr*.72, md.wr*.72, .18, 24).rotateZ(Math.PI/2));
+  const rgmInner=geo('rgI'+md.wr,()=>new THREE.CylinderGeometry(md.wr*.32, md.wr*.32, .22, 16).rotateZ(Math.PI/2));
+  const spokeG=geo('spk'+md.wr,()=>new THREE.BoxGeometry(.06, .035, md.wr*.62));
+  const boltG=geo('bolt'+md.wr,()=>new THREE.CylinderGeometry(.02, .02, .06, 8).rotateZ(Math.PI/2));
+  const rm=o.rim===undefined ? rmat0 : new THREE.MeshStandardMaterial({color:o.rim, metalness:1, roughness:.12, envMapIntensity:1.5});
+  const rimDark=new THREE.MeshStandardMaterial({color:0x1a1a1e, metalness:.85, roughness:.3});
+
   md.wz.forEach((z,zi)=>[-1,1].forEach(sx=>{
-    const pv=new THREE.Group();pv.position.set(sx*md.wx,md.wr,z);
+    const pv=new THREE.Group(); pv.position.set(sx*md.wx, md.wr, z);
     const s=new THREE.Group();
-    const tire=new THREE.Mesh(wgm,tmat);tire.castShadow=true;s.add(tire);
-    /* الرِم الخارجي */
-    const rimOuter=new THREE.Mesh(rgmOuter,rm);s.add(rimOuter);
-    /* المركز */
-    const rimCenter=new THREE.Mesh(rgmInner,rimDark);s.add(rimCenter);
-    /* 6 أشعة (spokes) */
-    for(let i=0;i<6;i++){
-      const sp=new THREE.Mesh(spokeG,rm);
-      sp.rotation.z=(i/6)*Math.PI*2;
-      sp.position.z=.08;
+
+    /* الإطار الرئيسي (رمادي غامق مش أسود) */
+    const tire=new THREE.Mesh(wgm, tmat); tire.castShadow=true; s.add(tire);
+    /* جدار الإطار (sidewall) أفتح شوية عشان يبان */
+    const sideL=new THREE.Mesh(sidewallG, tmatSide); sideL.position.z = tireW/2 - .02; s.add(sideL);
+    const sideR=new THREE.Mesh(sidewallG, tmatSide); sideR.position.z = -(tireW/2 - .02); s.add(sideR);
+
+    /* الرِم الخارجي اللامع */
+    const rimOuter=new THREE.Mesh(rgmOuter, rm); rimOuter.position.z = .04; s.add(rimOuter);
+    /* المركز الغامق */
+    const rimCenter=new THREE.Mesh(rgmInner, rimDark); rimCenter.position.z = .05; s.add(rimCenter);
+
+    /* 7 أشعة قوية وواضحة */
+    for(let i=0;i<7;i++){
+      const sp=new THREE.Mesh(spokeG, rm);
+      sp.rotation.z = (i/7)*Math.PI*2;
+      sp.position.z = .06;
       s.add(sp);
     }
-    /* صواميل على المركز */
+    /* صواميل لامعة */
     for(let i=0;i<5;i++){
-      const b=new THREE.Mesh(boltG,rm);
+      const b=new THREE.Mesh(boltG, rm);
       const ang=(i/5)*Math.PI*2;
-      b.position.set(Math.cos(ang)*0.12,Math.sin(ang)*0.12,.14);
+      b.position.set(Math.cos(ang)*0.14, Math.sin(ang)*0.14, .12);
       s.add(b);
     }
-    pv.add(s);g.add(pv);g.userData.w.push({pv,s,f:zi===0});
+    pv.add(s); g.add(pv); g.userData.w.push({pv,s,f:zi===0});
   }));
-  /* شبكة أمامية أوسع وأكثر عدوانية */
-  const gl=new THREE.Mesh(geo('gr'+bi,()=>new THREE.BoxGeometry(1.25*k,.22,.06)),dk);gl.position.set(0,md.hy+.06,md.len/2+.16);body.add(gl);
-  /* شفة أمامية سفلية */
-  const sp2=new THREE.Mesh(geo('spl'+bi,()=>new THREE.BoxGeometry(md.w*1.22,.06,.42)),dk);sp2.position.set(0,.28,md.len/2+.08);body.add(sp2);
-  /* ديفيوزر خلفي محسّن */
-  const df=new THREE.Mesh(geo('df'+bi,()=>new THREE.BoxGeometry(md.w*1.15,.14,.42)),dk);df.position.set(0,.32,-(md.len/2+.08));body.add(df);
   const ey=Math.max(...md.g.map(p=>p[1]))-.3,ez=(md.g[0][0]+md.g[3][0])/2-md.len/2-.1;
   const cw=new THREE.Mesh(geo('tor',()=>new THREE.TorusGeometry(.2,.03,8,20)),dm);cw.position.set(0,ey-.4,ez+.55);cw.rotation.x=-1;cw.visible=false;g.add(cw);
   const dsh=new THREE.Mesh(geo('dsh'+bi,()=>new THREE.BoxGeometry(md.w*.8,.16,.45)),dm);dsh.position.set(0,ey-.5,ez+.9);dsh.visible=false;g.add(dsh);
