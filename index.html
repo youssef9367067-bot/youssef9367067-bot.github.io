@@ -77,11 +77,18 @@ p{margin:0;opacity:.88;line-height:1.7}
 #camBtn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,8,22,.45);color:rgba(255,255,255,.8);display:none;align-items:center;justify-content:center;z-index:6;cursor:pointer;padding:0}
 #camBtn svg{width:18px;height:18px}
 body.cruise #camBtn{display:flex}
-body.cruise #wh,body.cruise #pd,body.cruise .nos,body.cruise #challengeBar,body.cruise #cp,body.cruise #hud{display:none!important}
-#cp{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;padding:8px 12px;border-radius:22px;background:rgba(10,8,22,.7)}
-#cp.show{opacity:1;pointer-events:auto;transform:translateX(-50%)}
-#cp .ib{width:54px;height:50px;font-size:10px}
-#cpS{font-weight:800;font-size:14px;min-width:74px;text-align:center}
+body.cruise #wh,body.cruise #pd,body.cruise .nos,body.cruise #challengeBar,body.cruise #hud{display:none!important}
+body.cruise #cp{display:none}
+body.cruise #cp.show{display:flex}
+#cp{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:none;gap:6px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;padding:8px 12px;border-radius:22px;background:rgba(10,8,22,.85);border:1px solid rgba(255,255,255,.12);flex-wrap:wrap;justify-content:center;max-width:96vw}
+#cp.show{opacity:1;pointer-events:auto;transform:translateX(-50%);display:flex}
+#cp .ib{width:52px;height:48px;font-size:10px}
+#cpS{font-weight:800;font-size:14px;min-width:70px;text-align:center}
+#recDot{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:8px;background:rgba(0,0,0,.65);padding:6px 14px;border-radius:20px;font-weight:800;font-size:13px;pointer-events:none}
+#recDot.on{display:flex}
+#recDot i{width:10px;height:10px;border-radius:50%;background:#ff2244;box-shadow:0 0 8px #ff2244;animation:recBlink 1s infinite}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.ib.rec-on{background:linear-gradient(180deg,#ff4d6a,#c01030)!important;color:#fff!important}
 #endScreen{position:fixed;inset:0;z-index:40;background:rgba(6,3,14,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto;touch-action:pan-y}
 #endScreen.show{display:flex}
 #endScreen h2{margin:0;font-size:clamp(26px,6vw,40px);color:var(--g)}
@@ -158,11 +165,14 @@ body.cruise #wh,body.cruise #pd,body.cruise .nos,body.cruise #challengeBar,body.
 <div class="nos" data-k="N">NOS</div>
 
 <button id="camBtn" aria-label="الكاميرا"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<div id="recDot"><i></i><span id="recTxt">تسجيل...</span></div>
 <div id="cp">
   <button class="ib" id="cSlow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>أبطأ</button>
   <div id="cpS">0</div>
   <button class="ib" id="cFast"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>أسرع</button>
   <button class="ib" id="cWx"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v2M4.2 7l1.5 1.5M19.8 7l-1.5 1.5M7 16a5 5 0 1 1 9.6-2H17a3.5 3.5 0 0 1 0 7H8a3 3 0 0 1-1-5z"/></svg>الجو</button>
+  <button class="ib" id="cLight"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v2M4.2 7l1.5 1.5M19.8 7l-1.5 1.5M12 21v-2M4.2 17l1.5-1.5M19.8 17l-1.5-1.5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>إضاءة</button>
+  <button class="ib" id="cRec"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>تسجيل</button>
   <button class="ib" id="cHorn"><svg class="i" viewBox="0 0 24 24"><path d="M3 10v4l3 1v-6zM6 9l9-5v16l-9-5M18 9a4 4 0 0 1 0 6"/></svg>كلاكس</button>
   <button class="ib" id="cEnd"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>إنهاء</button>
 </div>
@@ -203,7 +213,7 @@ body.cruise #wh,body.cruise #pd,body.cruise .nos,body.cruise #challengeBar,body.
 <div id="about">
   <h2>عن اللعبة</h2>
   <div class="card"><h4>السباق</h4><ul><li>اقطع أكبر عدد من اللفات قبل ما الوقت يخلص، وتفادى العربيات.</li><li>تخطّي العربيات بيزوّد الكومبو والنقاط (كل عربية مرة واحدة بس).</li><li>كل لفة بتديك +25 ثانية.</li><li>لو رحت بالعكس هتلاقي جدار متوهج يمنعك + أنيميشن.</li></ul></div>
-  <div class="card"><h4>الرحلة (قيادة تلقائية)</h4><ul><li>العربية بتسوق لوحدها وبتتفادى العربيات، والشاشة نضيفة.</li><li>زر الكاميرا الصغير تحت على الشمال: <b>اضغط</b> = بدّل الكاميرا، <b>اضغط مطولاً</b> = إنهِ الرحلة.</li><li>الجو بيتغير تلقائياً كل 25 ثانية.</li></ul></div>
+  <div class="card"><h4>الرحلة (قيادة تلقائية)</h4><ul><li>العربية بتسوق لوحدها وبتتفادى العربيات، والشاشة نضيفة.</li><li><b>اضغط مرتين</b> على الشاشة لإظهار/إخفاء قائمة التحكم (سرعة، جو، إضاءة، تسجيل).</li><li>زر الكاميرا الصغير تحت على الشمال: <b>اضغط</b> = بدّل الكاميرا، <b>اضغط مطولاً</b> = إنهِ الرحلة.</li><li>زر التسجيل: يصوّر فيديو من الرحلة ويحفظه على جهازك.</li><li>الجو بيتغير تلقائياً كل 25 ثانية، وتقدر تغيّره يدوياً من القائمة.</li></ul></div>
   <div class="card"><h4>المستويات والورشة</h4><ul><li>كل سباق ورحلة بيزوّدوا خبرتك (XP) وترتفع مستواك.</li><li>مع كل مستوى بتفتح إسكتشات جديدة وألوان ولمعات وجنوط وأجنحة ونيون وأنوار وزجاج.</li><li>مفيش فلوس ولا شراء في اللعبة.</li></ul></div>
   <div class="card"><h4>التحكم</h4><ul><li><b>الموبايل:</b> اسحب الدركسيون، واضغط البنزين والفرامل. اضغط في نص الدركسيون للكلاكس.</li><li><b>الكيبورد:</b> الأسهم أو A/D للتوجيه، W بنزين، S فرامل، Shift نيترو، H كلاكس.</li></ul></div>
   <div class="card"><h4>الإعلانات</h4><ul><li>مفيش إعلانات أثناء السباق أو الرحلة.</li><li>إعلانات Vignette + In-Page + Push + Rewarded (SDK).</li><li>كل إعلان مكافأة: لازم تفضل 10 ثوانٍ كاملة عشان يتحسب.</li></ul></div>
@@ -951,8 +961,21 @@ $('aboutClose').onclick=()=>$('about').classList.remove('show');
 $('shareBtn').onclick=async()=>{const d={title:'Turbo Rush',text:'جرّب لعبة تيربو راش',url:location.href.split('#')[0]};
   try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);toast('تم نسخ رابط اللعبة',1.6)}}catch(e){}};
 
-/* ============ 14) الكاميرات + long-press ============ */
+/* ============ 14) الكاميرات + قائمة الرحلة + تسجيل فيديو ============ */
 const CAMS=['inside','hood','chase','far','top'];let camI=0,cpT=0,camDownT=0;
+let lastTapT=0, menuVisible=false;
+
+/* إظهار/إخفاء قائمة التحكم */
+function showCruiseMenu(){
+  menuVisible=true; cpT=6;
+  $('cp').classList.add('show');
+  $('cpS').textContent=Math.round(me.speed*3.3)+' كم/س';
+}
+function hideCruiseMenu(){
+  menuVisible=false; cpT=0;
+  $('cp').classList.remove('show');
+}
+
 $('camBtn').addEventListener('pointerdown',e=>{e.stopPropagation();camDownT=Date.now();$('camBtn').style.transform='scale(.85)'});
 $('camBtn').addEventListener('pointerup',e=>{
   e.stopPropagation();$('camBtn').style.transform='';
@@ -960,20 +983,103 @@ $('camBtn').addEventListener('pointerup',e=>{
   else camI=(camI+1)%CAMS.length;
 });
 $('camBtn').addEventListener('pointercancel',()=>{$('camBtn').style.transform='';camDownT=0});
-$('cSlow').onclick=()=>{ap.lvl=Math.max(0,ap.lvl-1);cpT=4};
-$('cFast').onclick=()=>{ap.lvl=Math.min(CRUISE.length-1,ap.lvl+1);cpT=4};
+
+$('cSlow').onclick=()=>{ap.lvl=Math.max(0,ap.lvl-1);cpT=6;$('cpS').textContent=Math.round(me.speed*3.3)+' كم/س';toast('سرعة: '+['بطيئة','عادية','سريعة','قصوى'][ap.lvl],1)};
+$('cFast').onclick=()=>{ap.lvl=Math.min(CRUISE.length-1,ap.lvl+1);cpT=6;$('cpS').textContent=Math.round(me.speed*3.3)+' كم/س';toast('سرعة: '+['بطيئة','عادية','سريعة','قصوى'][ap.lvl],1)};
+
+/* تغيير الجو (الطقس) بدون إعلان في الرحلة */
 $('cWx').onclick=()=>{
   const nk=((G.wx||0)+1)%WX.length;
-  AdVerify.start('تغيير الجو: '+WX_NAMES[nk],
-    ()=>{G.wx=nk;applyWx(nk);saveG();renderWxRow();cpT=4;toast('✅ '+WX_NAMES[nk],1.2)},
-    ()=>{toast('لم تكمل 10 ثواني',1.5)}
-  );
+  G.wx=nk; applyWx(nk); saveG(); renderWxRow(); cpT=6;
+  toast('الجو: '+WX_NAMES[nk],1.2);
 };
-$('cHorn').onclick=()=>{horn();cpT=4};
-$('cEnd').onclick=()=>endCruise();
+
+/* التحكم في الإضاءة (شدة الشمس + التعريض) */
+const LIGHT_MODES=[
+  {n:'عادي', sun:null, ex:null},
+  {n:'ساطع', sun:3.2, ex:1.35},
+  {n:'خافت', sun:0.6, ex:0.75},
+  {n:'درامي', sun:1.8, ex:1.5},
+  {n:'ليلي قوي', sun:0.3, ex:1.1}
+];
+let lightMode=0;
+$('cLight').onclick=()=>{
+  lightMode=(lightMode+1)%LIGHT_MODES.length;
+  const lm=LIGHT_MODES[lightMode];
+  const w=WX[safeIdx(G.wx||0,WX)];
+  if(lm.sun!==null){ sun.intensity=lm.sun; R.toneMappingExposure=lm.ex; }
+  else { sun.intensity=w.sun[1]; R.toneMappingExposure=w.ex; }
+  cpT=6;
+  toast('إضاءة: '+lm.n,1.2);
+};
+
+/* ========== تسجيل فيديو من الكانفاس ========== */
+let mediaRecorder=null, recChunks=[], isRecording=false, recStartT=0, recTimer=null;
+function startRecording(){
+  if(isRecording) return;
+  try{
+    const canvas=R.domElement;
+    const stream=canvas.captureStream(30);
+    const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':
+               MediaRecorder.isTypeSupported('video/webm')?'video/webm':'video/mp4';
+    mediaRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});
+    recChunks=[];
+    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)recChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{
+      const blob=new Blob(recChunks,{type:mediaRecorder.mimeType||'video/webm'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download='turbo-rush-'+Date.now()+'.webm';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      toast('✅ تم حفظ الفيديو',2);
+    };
+    mediaRecorder.start(500);
+    isRecording=true; recStartT=Date.now();
+    $('recDot').classList.add('on');
+    $('cRec').classList.add('rec-on');
+    $('cRec').querySelector('span')&&($('cRec').childNodes[1].textContent='إيقاف');
+    if(recTimer)clearInterval(recTimer);
+    recTimer=setInterval(()=>{
+      const sec=Math.floor((Date.now()-recStartT)/1000);
+      const m=Math.floor(sec/60), s=String(sec%60).padStart(2,'0');
+      $('recTxt').textContent='تسجيل '+m+':'+s;
+    },500);
+    toast('🔴 بدأ التسجيل',1.2);
+  }catch(err){
+    toast('التسجيل غير مدعوم على هذا الجهاز',2);
+  }
+}
+function stopRecording(){
+  if(!isRecording||!mediaRecorder) return;
+  try{mediaRecorder.stop()}catch(e){}
+  isRecording=false;
+  if(recTimer){clearInterval(recTimer);recTimer=null}
+  $('recDot').classList.remove('on');
+  $('cRec').classList.remove('rec-on');
+  toast('⏹ توقف التسجيل — جاري الحفظ...',1.5);
+}
+$('cRec').onclick=()=>{
+  if(isRecording) stopRecording();
+  else startRecording();
+  cpT=6;
+};
+
+$('cHorn').onclick=()=>{horn();cpT=6};
+$('cEnd').onclick=()=>{if(isRecording)stopRecording();endCruise()};
+
+/* ضغطتين متتاليتين على الشاشة = إظهار/إخفاء القائمة */
 addEventListener('pointerup',e=>{
-  if(st==='play'&&mode==='cruise'&&e.target&&e.target.closest&&!e.target.closest('#camBtn,#cp')){
-    cpT=4;$('cp').classList.add('show');
+  if(st!=='play'||mode!=='cruise') return;
+  if(e.target&&e.target.closest&&e.target.closest('#camBtn,#cp,#recDot')) return;
+  const now=Date.now();
+  if(now-lastTapT<350){
+    /* دبل تاب */
+    if(menuVisible) hideCruiseMenu();
+    else showCruiseMenu();
+    lastTapT=0;
+  } else {
+    lastTapT=now;
   }
 });
 
@@ -984,7 +1090,8 @@ function start(m){
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   snd();place();score=0;tl=60+me.model.tm;nitro=100;combo=0;lap=1;inv=0;usedCont=false;earned=0;
   if(m==='cruise')me.speed=20;
-  document.body.classList.toggle('cruise',m==='cruise');$('cp').classList.remove('show');
+  document.body.classList.toggle('cruise',m==='cruise');$('cp').classList.remove('show');menuVisible=false;cpT=0;
+  if(typeof isRecording!=='undefined'&&isRecording)stopRecording();
   st='play';ov.className='h';endScreen.classList.remove('show');$('hud').style.display=m==='cruise'?'none':'block';updateChallengeBar();
   /* إعلان Vignette عند بدء السباق (كل 2 جولة) */
   if(G.races>0 && G.races%2===0){
@@ -1003,7 +1110,8 @@ function over(){
 }
 function endCruise(){
   if(st!=='play'||mode!=='cruise')return;
-  st='over';if(gn)gn.gain.value=0;$('cp').classList.remove('show');
+  if(typeof isRecording!=='undefined'&&isRecording)stopRecording();
+  st='over';if(gn)gn.gain.value=0;hideCruiseMenu();
   const km=dist/1000,x=Math.min(60,Math.floor(dist/150));if(dist>G.bestDist)G.bestDist=dist;addXP(x);saveG();
   showEnd('انتهت الرحلة','المسافة: <b>'+km.toFixed(2)+' كم</b> • المدة: <b>'+fmt(tmr)+'</b><br>أطول رحلة: <b>'+(G.bestDist/1000).toFixed(2)+' كم</b><br>+<b>'+x+'</b> XP');
   AM.roundEnd();
@@ -1149,7 +1257,7 @@ function step(dt){
   if(shake>0)shake=Math.max(0,shake-dt*2.2);const fl=$('fl');if(+fl.style.opacity>0)fl.style.opacity=Math.max(0,fl.style.opacity-dt*2);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   $('fx').style.opacity=Nn?.9:0;
-  if(cpT>0&&mode!=='cruise'){cpT-=dt;$('cpS').textContent=Math.round(me.speed*3.3)+' كم/س';if(cpT<=0)$('cp').classList.remove('show')}
+  if(cpT>0){cpT-=dt;$('cpS').textContent=Math.round(me.speed*3.3)+' كم/س';if(cpT<=0){hideCruiseMenu()}}
   if(play&&!cr){
     $('kmh').textContent=Math.round(me.speed*3.3);$('t').textContent=Math.ceil(tl);$('t').style.color=tl<10?'#ff4d4d':'#fff';$('nb').style.width=nitro+'%';
     $('s').textContent=score|0;$('cb').textContent=combo>1?'كومبو x'+combo:'';$('lp').textContent='لفة '+lap;
